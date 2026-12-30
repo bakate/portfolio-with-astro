@@ -18,7 +18,7 @@ import {
   type ContactFormTranslations,
   contactFormSchema,
   type ContactFormApiResponse,
-} from '../type';
+} from '@/features/contact/type';
 import { setGlobalZodErrorMap } from '@/i18n/zodErrorMap';
 import type { LanguageCode } from '@/i18n/ui';
 import { Loader2, Send } from 'lucide-react';

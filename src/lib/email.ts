@@ -1,5 +1,5 @@
 import { render } from '@react-email/components';
-import { type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { z } from 'zod';
 
 const ResendErrorSchema = z.union([

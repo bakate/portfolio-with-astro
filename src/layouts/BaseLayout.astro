@@ -1,5 +1,5 @@
 ---
-import '../styles/global.css';
+import '@/styles/global.css';
 import {
   defaultLanguage,
   useTranslations,
@@ -18,6 +18,7 @@ import {
   Lightbulb,
   MessageSquare,
   GraduationCap,
+  type LucideIcon,
 } from 'lucide-react';
 import { ClientRouter } from 'astro:transitions';
 import { Font } from 'astro:assets';
@@ -39,7 +40,7 @@ type Props = {
 export type NavItem = {
   href: string;
   label: string;
-  icon: any;
+  icon: LucideIcon;
 };
 
 const { pageTitle, pageDescription, noIndex = false } = Astro.props;
@@ -211,10 +212,7 @@ const languagesForSelector: Array<LanguageSelectorItem> =
         ) {
           return localStorage.getItem('theme');
         }
-        if (
-          window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-        ) {
+        if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
           return 'dark';
         }
         return 'light';
@@ -275,7 +273,7 @@ const languagesForSelector: Array<LanguageSelectorItem> =
           button.setAttribute('aria-label', 'Copy code');
 
           button.addEventListener('click', async () => {
-            const code = (codeBlock as HTMLElement).innerText || '';
+            const code = codeBlock.textContent ?? '';
             await navigator.clipboard.writeText(code);
 
             button.innerHTML =

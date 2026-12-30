@@ -1,8 +1,8 @@
 ---
 import Heading from '@/components/Heading.astro';
 import type { LanguageCode, ui } from '@/i18n/ui';
-import ProjectGrid from '../components/ProjectGrid.astro';
-import type { TranslatedProject } from '../type';
+import ProjectGrid from '@/features/projects/components/ProjectGrid.astro';
+import type { TranslatedProject } from '@/features/projects/type';
 
 export type Props = {
   /** Highlighted projects first, in showcase order, then the Archives. */

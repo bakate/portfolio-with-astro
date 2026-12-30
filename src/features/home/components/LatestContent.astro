@@ -3,7 +3,10 @@ import type { defaultLanguage, LanguageCode, ui } from '@/i18n/ui';
 import EditorialEntry from '@/components/EditorialEntry.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { ArrowRight } from 'lucide-react';
-import type { LatestContentEntry, LatestContentKind } from '../latest-content';
+import type {
+  LatestContentEntry,
+  LatestContentKind,
+} from '@/features/home/latest-content';
 
 /**
  * Every string of the section, keyed like the French copy: passing

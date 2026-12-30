@@ -3,7 +3,7 @@ import { BlogPostDetailScreen } from '@/features/blog';
 import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
 import { getCollection, getEntries, render } from 'astro:content';
 
-let lang = defaultLanguage as LanguageCode;
+const lang = defaultLanguage as LanguageCode;
 
 export async function getStaticPaths() {
   // Drafts are built at their final address but never listed (see index.astro),

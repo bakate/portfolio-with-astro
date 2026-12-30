@@ -34,8 +34,6 @@ import {
   parentUpEvents,
   parentUpFeedback,
   parentUpInvitation,
-  parentUpLanding,
-  parentUpLanding2,
   parentUpMessaging,
   parentUpProfileFamily,
   parentUpTrustedCircle,

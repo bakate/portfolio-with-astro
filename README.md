@@ -55,6 +55,8 @@ All commands are run from the root of the project:
 | `pnpm dev`       | Starts the local development server with hot-reloading.              |
 | `pnpm build`     | Builds the site for production (Vercel output in `.vercel/output/`). |
 | `pnpm preview`   | Not supported with the Vercel adapter (see note below).              |
+| `pnpm check`     | Lints with Biome and checks the formatting with Prettier.            |
+| `pnpm typecheck` | Type-checks the site, and that English translates all of French.     |
 | `pnpm test:e2e`  | Builds the site and runs the Playwright suite against the build.     |
 | `pnpm astro ...` | Executes Astro CLI commands (e.g., `astro add`, `astro check`).      |
 

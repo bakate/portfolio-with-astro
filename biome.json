@@ -1,0 +1,70 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**/*.{ts,tsx,js,mjs,astro,json}",
+      "!public",
+      "!src/components/ui"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "html": { "experimentalFullSupportEnabled": true },
+  "plugins": [
+    {
+      "path": "./tooling/biome/no-parent-import.grit",
+      "includes": ["src/**", "tests/**"]
+    },
+    {
+      "path": "./tooling/biome/feature-public-api.grit",
+      "includes": ["src/**"]
+    },
+    {
+      "path": "./tooling/biome/no-jsx-logical-and.grit",
+      "includes": ["**/*.tsx"]
+    },
+    {
+      "path": "./tooling/biome/scenario-title.grit",
+      "includes": ["tests/e2e/*.spec.ts"]
+    },
+    {
+      "path": "./tooling/biome/scenario-body.grit",
+      "includes": ["tests/e2e/*.spec.ts"]
+    },
+    {
+      "path": "./tooling/biome/tests-import-types-only.grit",
+      "includes": ["tests/**"]
+    }
+  ],
+  "linter": {
+    "rules": {
+      "nursery": { "noFloatingPromises": "error" },
+      "style": { "noNonNullAssertion": "error" },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noFocusedTests": "error",
+        "noImportCycles": "error",
+        "noSkippedTests": "error",
+        "noTsIgnore": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.astro", "src/features/home/proofs.ts"],
+      "linter": {
+        "rules": { "correctness": { "useHookAtTopLevel": "off" } }
+      }
+    },
+    {
+      "includes": ["src/features/projects/components/ProjectCard.astro"],
+      "linter": { "rules": { "a11y": { "useAnchorContent": "off" } } }
+    },
+    {
+      "includes": ["src/features/projects/screens/ProjectScreen.astro"],
+      "linter": { "rules": { "a11y": { "useMediaCaption": "off" } } }
+    }
+  ]
+}

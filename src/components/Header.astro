@@ -1,7 +1,7 @@
 ---
 import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
 import type { NavItem } from '@/layouts/BaseLayout.astro';
-import { type LanguageSelectorItem } from '@/lib/i18n-utils';
+import type { LanguageSelectorItem } from '@/lib/i18n-utils';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { LanguageSelector } from './LanguageSelector.tsx';
 import Logo from './Logo.astro';
@@ -37,7 +37,7 @@ const currentPathname = Astro.url.pathname;
           if (
             link.href !== '/' &&
             normalizedHref !== '' &&
-            normalizedCurrent.startsWith(normalizedHref + '/')
+            normalizedCurrent.startsWith(`${normalizedHref}/`)
           ) {
             isActive = true;
           }

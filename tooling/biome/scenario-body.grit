@@ -1,0 +1,9 @@
+language js
+
+or {
+  `page.$member`,
+  `request.$member`,
+  `expect($value)`
+} as $detail where {
+  register_diagnostic(span=$detail, message="A scenario reads as Given, When, Then: move this selector, request or assertion into a helper of `tests/e2e/support/` (CODING_STANDARDS.md, Tests).")
+}
