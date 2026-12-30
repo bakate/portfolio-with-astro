@@ -13,35 +13,37 @@ import path from 'node:path';
 
 type Entry = {
   kind: 'blog' | 'tips';
-  lang: 'fr' | 'en';
+  /** Folder of the entry: its language, or a misplaced one. */
+  folder: string;
   slug: string;
   title: string;
   series?: string;
   publishedOn: string;
   isDraft?: boolean;
+  /** Articles only. */
+  relatedPosts?: ReadonlyArray<string>;
 };
 
 const root = path.resolve(import.meta.dirname, '../../..');
 
 function fileOf({
   kind,
-  lang,
   title,
   series,
   publishedOn,
   isDraft = false,
+  relatedPosts = [],
 }: Entry) {
   return [
     '---',
     `title: ${JSON.stringify(title)}`,
     'description: "A description"',
     `pubDate: ${publishedOn}`,
-    `lang: ${lang}`,
     `isDraft: ${isDraft}`,
     ...(series ? [`series: ${JSON.stringify(series)}`] : []),
     ...(kind === 'blog'
       ? [
-          'relatedPosts: []',
+          `relatedPosts: ${JSON.stringify(relatedPosts)}`,
           'heroImage:',
           '  url: "@/assets/blog/go-node-series-fr.png"',
           '  alt: "An image"',
@@ -84,7 +86,7 @@ export function createSiteWithOtherContent() {
       for (const entry of entries) {
         const folder = path.join(
           project,
-          `src/features/${entry.kind}/content/${entry.lang}`
+          `src/features/${entry.kind}/content/${entry.folder}`
         );
         await mkdir(folder, { recursive: true });
         await writeFile(path.join(folder, `${entry.slug}.mdx`), fileOf(entry));
@@ -146,6 +148,20 @@ export function createSiteWithOtherContent() {
     async thenThePageShowsNoSeries(page: Page) {
       await expect(page.getByRole('main')).toBeVisible();
       await expect(page.getByRole('main')).not.toContainText('Série');
+    },
+
+    async thenTheRelatedArticlesAre(
+      page: Page,
+      heading: string,
+      titles: ReadonlyArray<string>
+    ) {
+      const main = page.getByRole('main');
+      await expect(
+        main.getByRole('heading', { level: 2, name: heading })
+      ).toHaveCount(titles.length > 0 ? 1 : 0);
+      await expect(main.getByRole('heading', { level: 3 })).toHaveText([
+        ...titles,
+      ]);
     },
 
     thenTheBuildIsRefusedNaming(clues: ReadonlyArray<string>) {

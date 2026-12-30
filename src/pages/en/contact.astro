@@ -1,10 +1,9 @@
 ---
 import { ContactScreen } from '@/features/contact';
-import { defaultLanguage, ui, type LanguageCode } from '@/i18n/ui';
+import { ui, languageOfPage } from '@/i18n/ui';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
-const lang =
-  (Astro.currentLocale as LanguageCode | undefined) ?? defaultLanguage;
+const lang = languageOfPage(Astro.currentLocale);
 const copy = ui[lang].contactPage;
 ---
 

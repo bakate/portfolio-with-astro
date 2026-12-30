@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { languageOfEntry } from '@/lib/published-content';
 import { seriesNames } from '@/lib/series-names';
 
 export type SeriesEntry = CollectionEntry<'blog'> | CollectionEntry<'tips'>;
@@ -21,8 +22,9 @@ export type SeriesPlace = {
 };
 
 /** The name visitors read, or nothing for an entry outside any series. */
-export function getSeriesName({ data }: SeriesEntry): string | undefined {
-  return data.series ? seriesNames[data.series][data.lang] : undefined;
+export function getSeriesName(entry: SeriesEntry): string | undefined {
+  const { series } = entry.data;
+  return series ? seriesNames[series][languageOfEntry(entry)] : undefined;
 }
 
 /**
@@ -37,11 +39,12 @@ export async function getSeriesPlace(
   const name = getSeriesName(entry);
   if (!name) return undefined;
 
+  const lang = languageOfEntry(entry);
   const isCurrent = (other: SeriesEntry) =>
     other.collection === entry.collection && other.id === entry.id;
   const isPart = (other: SeriesEntry) =>
     other.data.series === entry.data.series &&
-    other.data.lang === entry.data.lang &&
+    languageOfEntry(other) === lang &&
     (!other.data.isDraft || isCurrent(other));
 
   const [posts, tips] = await Promise.all([
@@ -57,10 +60,7 @@ export async function getSeriesPlace(
     .map((part) => ({
       kind: part.collection,
       title: part.data.title,
-      href: getRelativeLocaleUrl(
-        part.data.lang,
-        `/${part.collection}/${part.id}`
-      ),
+      href: getRelativeLocaleUrl(lang, `/${part.collection}/${part.id}`),
       isCurrent: isCurrent(part),
     }));
   const index = parts.findIndex((part) => part.isCurrent);

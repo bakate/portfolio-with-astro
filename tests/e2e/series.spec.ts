@@ -15,7 +15,7 @@ test.describe('A site with a series', () => {
       // Listed out of order on purpose: the dates decide.
       {
         kind: 'blog',
-        lang: 'fr',
+        folder: 'fr',
         slug: 'a-la-suite',
         title: 'Les erreurs',
         series,
@@ -23,7 +23,7 @@ test.describe('A site with a series', () => {
       },
       {
         kind: 'tips',
-        lang: 'fr',
+        folder: 'fr',
         slug: 'au-debut',
         title: 'Les interfaces',
         series,
@@ -31,7 +31,7 @@ test.describe('A site with a series', () => {
       },
       {
         kind: 'tips',
-        lang: 'fr',
+        folder: 'fr',
         slug: 'brouillon',
         title: 'Les goroutines',
         series,
@@ -40,14 +40,14 @@ test.describe('A site with a series', () => {
       },
       {
         kind: 'blog',
-        lang: 'fr',
+        folder: 'fr',
         slug: 'a-part',
         title: 'Hors du sujet',
         publishedOn: '2026-01-15',
       },
       {
         kind: 'tips',
-        lang: 'en',
+        folder: 'en',
         slug: 'interfaces',
         title: 'Interfaces',
         series,
@@ -137,7 +137,7 @@ test('Given a tip whose series is misspelled, when the site is built, then the b
   await misspelled.givenItsOnlyContentIs([
     {
       kind: 'tips',
-      lang: 'fr',
+      folder: 'fr',
       slug: 'au-debut',
       title: 'Les interfaces',
       series: 'go-for-node-dev',

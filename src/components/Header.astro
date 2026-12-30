@@ -1,5 +1,5 @@
 ---
-import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
+import { languageOfPage } from '@/i18n/ui';
 import type { NavItem } from '@/layouts/BaseLayout.astro';
 import type { LanguageSelectorItem } from '@/lib/i18n-utils';
 import { getRelativeLocaleUrl } from 'astro:i18n';
@@ -13,8 +13,7 @@ interface Props {
 }
 const { languagesForSelector, navItems } = Astro.props as Props;
 
-const currentLocale =
-  (Astro.currentLocale as LanguageCode | undefined) ?? defaultLanguage;
+const currentLocale = languageOfPage(Astro.currentLocale);
 const currentPathname = Astro.url.pathname;
 ---
 

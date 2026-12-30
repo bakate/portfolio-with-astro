@@ -23,7 +23,6 @@ const blogCollection = defineCollection({
       series: z.enum(seriesIds).optional(),
       readingTimeMinutes: z.number().optional(), // Added by remark plugin
       isDraft: z.boolean(),
-      lang: z.enum(['fr', 'en']).optional().default('fr'),
     }),
 });
 
@@ -47,7 +46,6 @@ const tipsCollection = defineCollection({
         })
         .optional(),
       image: z.string().optional(),
-      lang: z.enum(['fr', 'en']).optional().default('fr'),
       readingTimeMinutes: z.number().optional(), // Added by remark plugin
       relatedTips: z.array(reference('tips')).optional(),
       series: z.enum(seriesIds).optional(),

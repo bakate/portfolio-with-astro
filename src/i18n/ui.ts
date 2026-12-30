@@ -10,6 +10,14 @@ export const defaultLanguage = 'fr';
 
 export type LanguageCode = keyof typeof languages;
 
+/**
+ * The language of a page from its `Astro.currentLocale`. A page outside the two
+ * languages, such as the 404, reads in the default one.
+ */
+export function languageOfPage(currentLocale: string | undefined) {
+  return currentLocale === 'en' ? 'en' : defaultLanguage;
+}
+
 export const ui = {
   fr,
   en,

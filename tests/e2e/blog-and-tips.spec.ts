@@ -138,3 +138,28 @@ for (const language of Object.values(languages)) {
     await site.thenVisitorIsTold(language.tips.noResult);
   });
 }
+
+for (const { site: name, address, title, otherTitle } of [
+  {
+    site: 'French',
+    address: '/blog/fr/closures-javascript-la-memoire-des-fonctions',
+    title: "Sommaire de l'article",
+    otherTitle: 'Table of contents',
+  },
+  {
+    site: 'English',
+    address: '/en/blog/en/javascript-closures-function-memory',
+    title: 'Table of contents',
+    otherTitle: "Sommaire de l'article",
+  },
+] as const) {
+  test(`Given an article of the ${name} site that opens with its table of contents, when a visitor opens it, then the table is titled in ${name}`, async ({
+    page,
+    request,
+  }) => {
+    const site = createSystemUnderTest({ page, request });
+    await site.visitorOpens(address);
+    await site.thenPageShows([title]);
+    await site.thenPageNeverMentions([otherTitle]);
+  });
+}
