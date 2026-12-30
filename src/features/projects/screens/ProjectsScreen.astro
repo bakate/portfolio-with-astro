@@ -1,49 +1,47 @@
 ---
 import Heading from '@/components/Heading.astro';
-import type { LanguageCode, ui } from '@/i18n/ui';
+import { ui, type LanguageCode } from '@/i18n/ui';
+import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectGrid from '@/features/projects/components/ProjectGrid.astro';
-import type { TranslatedProject } from '@/features/projects/type';
+import { getProjectsShowcase } from '@/features/projects/service';
 
-export type Props = {
-  /** Highlighted projects first, in showcase order, then the Archives. */
-  highlighted: Array<TranslatedProject>;
-  archives: Array<TranslatedProject>;
-  t: (typeof ui)[LanguageCode];
-  lang: LanguageCode;
-};
+type Props = { lang: LanguageCode };
 
-const { highlighted, archives, t, lang } = Astro.props;
-const copy = t.projectsPage;
+const { lang } = Astro.props;
+const copy = ui[lang].projectsPage;
+const { highlighted, archives } = getProjectsShowcase(lang);
 ---
 
-<div class="py-12 md:py-16">
-  <Heading title={copy.title} description={copy.featuredDescription} />
+<BaseLayout pageTitle={copy.metaTitle} pageDescription={copy.metaDescription}>
+  <div class="py-12 md:py-16">
+    <Heading title={copy.title} description={copy.featuredDescription} />
 
-  <section id="featured" class="mb-20" aria-labelledby="featured-title">
-    <h2 id="featured-title" class="sr-only">{copy.featuredTitle}</h2>
-    <ProjectGrid projects={highlighted} lang={lang} />
-  </section>
+    <section id="featured" class="mb-20" aria-labelledby="featured-title">
+      <h2 id="featured-title" class="sr-only">{copy.featuredTitle}</h2>
+      <ProjectGrid projects={highlighted} lang={lang} />
+    </section>
 
-  {
-    archives.length > 0 ? (
-      <section
-        id="archives"
-        aria-labelledby="archives-title"
-        class="border-t border-border pt-12"
-      >
-        <div class="mb-8">
-          <h2
-            id="archives-title"
-            class="font-heading text-2xl font-semibold tracking-tight"
-          >
-            {copy.archivesTitle}
-          </h2>
-          <p class="mt-2 max-w-3xl text-muted-foreground">
-            {copy.archivesDescription}
-          </p>
-        </div>
-        <ProjectGrid projects={archives} lang={lang} />
-      </section>
-    ) : null
-  }
-</div>
+    {
+      archives.length > 0 ? (
+        <section
+          id="archives"
+          aria-labelledby="archives-title"
+          class="border-t border-border pt-12"
+        >
+          <div class="mb-8">
+            <h2
+              id="archives-title"
+              class="font-heading text-2xl font-semibold tracking-tight"
+            >
+              {copy.archivesTitle}
+            </h2>
+            <p class="mt-2 max-w-3xl text-muted-foreground">
+              {copy.archivesDescription}
+            </p>
+          </div>
+          <ProjectGrid projects={archives} lang={lang} />
+        </section>
+      ) : null
+    }
+  </div>
+</BaseLayout>

@@ -93,6 +93,17 @@ export function createSiteWithOtherContent() {
       }
     },
 
+    /** The second project takes the address of the first one. */
+    async givenProjectsShareAnAddress(address: string, second: string) {
+      const file = path.join(project, 'src/features/projects/data.ts');
+      const data = await readFile(file, 'utf8');
+      expect(data).toContain(`slug: '${second}'`);
+      await writeFile(
+        file,
+        data.replace(`slug: '${second}'`, `slug: '${address}'`)
+      );
+    },
+
     async whenItIsBuilt() {
       build = await new Promise((resolve, reject) => {
         const astro = spawn(
