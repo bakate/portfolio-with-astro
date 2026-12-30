@@ -1,87 +1,63 @@
-import { render } from '@react-email/components';
-import type { ReactElement } from 'react';
+import { RESEND_API_KEY, RESEND_FROM_EMAIL } from 'astro:env/server';
 import { z } from 'zod';
 
-const ResendErrorSchema = z.union([
-  z.object({
-    name: z.string(),
-    message: z.string(),
-    statusCode: z.number(),
-  }),
-  z.object({
-    name: z.literal('UnknownError'),
-    message: z.literal('Unknown Error'),
-    statusCode: z.literal(500),
-    cause: z.any(),
-  }),
-]);
+const resendErrorSchema = z.object({ name: z.string() });
 
-type ResendError = z.infer<typeof ResendErrorSchema>;
+type Delivery = { status: 'sent' } | { status: 'failed'; reason: string };
 
-const ResendSuccessSchema = z.object({
-  id: z.string(),
-});
-
+/**
+ * Sends an email through Resend. Never throws, and the reason of a failure
+ * holds no personal data: it can be logged.
+ */
 export async function sendEmail({
-  react,
-  ...options
+  to,
+  replyTo,
+  subject,
+  html,
+  text,
 }: {
-  to?: string;
+  to: string | undefined;
+  replyTo: string;
   subject: string;
-} & (
-  | { html: string; text: string; react?: never }
-  | { react: ReactElement; html?: never; text?: never }
-)) {
-  const from = import.meta.env.RESEND_FROM_EMAIL;
-
-  const email = {
-    from,
-    ...options,
-    ...(react ? await renderReactEmail(react) : null),
-  };
-
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    body: JSON.stringify(email),
-    headers: {
-      Authorization: `Bearer ${import.meta.env.RESEND_API_KEY}`,
-      'content-type': 'application/json',
-    },
-  });
-
-  const data = await response.json();
-  const parsedData = ResendSuccessSchema.safeParse(data);
-
-  if (response.ok && parsedData.success) {
+  html: string;
+  text: string;
+}): Promise<Delivery> {
+  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL || !to) {
     return {
-      status: 'success',
-      data: parsedData,
-    } as const;
-  } else {
-    const parseResult = ResendErrorSchema.safeParse(data);
-    if (parseResult.success) {
-      return {
-        status: 'error',
-        error: parseResult.data,
-      } as const;
-    } else {
-      return {
-        status: 'error',
-        error: {
-          name: 'UnknownError',
-          message: 'Unknown Error',
-          statusCode: 500,
-          cause: data,
-        } satisfies ResendError,
-      } as const;
-    }
+      status: 'failed',
+      reason:
+        'RESEND_API_KEY, RESEND_FROM_EMAIL and CONTACT_FORM_TO_EMAIL must all be set',
+    };
   }
-}
 
-async function renderReactEmail(react: ReactElement) {
-  const [html, text] = await Promise.all([
-    render(react),
-    render(react, { plainText: true }),
-  ]);
-  return { html, text };
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      body: JSON.stringify({
+        from: RESEND_FROM_EMAIL,
+        to,
+        reply_to: replyTo,
+        subject,
+        html,
+        text,
+      }),
+      headers: {
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+        'content-type': 'application/json',
+      },
+    });
+    if (response.ok) return { status: 'sent' };
+
+    // Resend's error message can quote an address: only its name is kept.
+    const error = resendErrorSchema.safeParse(
+      await response.json().catch(() => null)
+    );
+    const name = error.success ? error.data.name : 'unknown error';
+    return {
+      status: 'failed',
+      reason: `Resend answered ${response.status} (${name})`,
+    };
+  } catch {
+    return { status: 'failed', reason: 'Resend could not be reached' };
+  }
 }
