@@ -1,72 +1,75 @@
-import type { LanguageCode } from '@/i18n/ui';
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
+import { seriesNames } from '@/lib/series-names';
 
-export type SeriesKind = 'blog' | 'tips';
+export type SeriesEntry = CollectionEntry<'blog'> | CollectionEntry<'tips'>;
 
 export type SeriesPart = {
-  id: string;
-  kind: SeriesKind;
+  kind: SeriesEntry['collection'];
   title: string;
   href: string;
   isCurrent: boolean;
 };
 
-export type SeriesPosition = {
+export type SeriesPlace = {
   name: string;
+  /** Rank of the entry in its series, from 1. */
+  number: number;
   parts: Array<SeriesPart>;
-  currentIndex: number;
+  previous: SeriesPart | undefined;
+  next: SeriesPart | undefined;
 };
 
+/** The name visitors read, or nothing for an entry outside any series. */
+export function getSeriesName({ data }: SeriesEntry): string | undefined {
+  return data.series ? seriesNames[data.series][data.lang] : undefined;
+}
+
 /**
- * Gathers every entry of a series, blog articles and tips alike, in the
- * entry's language and in publication order. Drafts are left out, except the
- * entry being viewed, so a draft can be reviewed at its future place.
+ * The place of an article or a tip in its series, or nothing when it belongs to
+ * none. Articles and tips of its language are read together, in order of
+ * publication. Drafts are left out, except the entry itself, so that a draft can
+ * be reviewed at its future place.
  */
-export async function getSeriesPosition(
-  name: string,
-  lang: LanguageCode,
-  current: { kind: SeriesKind; id: string }
-): Promise<SeriesPosition> {
-  const inSeries = <
-    T extends { id: string; data: { series?: string; isDraft: boolean } },
-  >(
-    kind: SeriesKind,
-    entry: T
-  ) => {
-    const isCurrent = kind === current.kind && entry.id === current.id;
-    return (
-      entry.id.startsWith(`${lang}/`) &&
-      entry.data.series === name &&
-      (!entry.data.isDraft || isCurrent)
-    );
-  };
+export async function getSeriesPlace(
+  entry: SeriesEntry
+): Promise<SeriesPlace | undefined> {
+  const name = getSeriesName(entry);
+  if (!name) return undefined;
+
+  const isCurrent = (other: SeriesEntry) =>
+    other.collection === entry.collection && other.id === entry.id;
+  const isPart = (other: SeriesEntry) =>
+    other.data.series === entry.data.series &&
+    other.data.lang === entry.data.lang &&
+    (!other.data.isDraft || isCurrent(other));
 
   const [posts, tips] = await Promise.all([
-    getCollection('blog', (entry) => inSeries('blog', entry)),
-    getCollection('tips', (entry) => inSeries('tips', entry)),
+    getCollection('blog', isPart),
+    getCollection('tips', isPart),
   ]);
-
-  const parts = [
-    ...posts.map((entry) => ({ kind: 'blog' as const, entry })),
-    ...tips.map((entry) => ({ kind: 'tips' as const, entry })),
-  ]
+  const parts = [...posts, ...tips]
     .sort(
       (a, b) =>
-        a.entry.data.pubDate.getTime() - b.entry.data.pubDate.getTime() ||
-        a.entry.id.localeCompare(b.entry.id)
+        a.data.pubDate.getTime() - b.data.pubDate.getTime() ||
+        a.id.localeCompare(b.id)
     )
-    .map(({ kind, entry }) => ({
-      id: entry.id,
-      kind,
-      title: entry.data.title,
-      href: getRelativeLocaleUrl(lang, `/${kind}/${entry.id}`),
-      isCurrent: kind === current.kind && entry.id === current.id,
+    .map((part) => ({
+      kind: part.collection,
+      title: part.data.title,
+      href: getRelativeLocaleUrl(
+        part.data.lang,
+        `/${part.collection}/${part.id}`
+      ),
+      isCurrent: isCurrent(part),
     }));
+  const index = parts.findIndex((part) => part.isCurrent);
 
   return {
     name,
+    number: index + 1,
     parts,
-    currentIndex: parts.findIndex((part) => part.isCurrent),
+    previous: parts[index - 1],
+    next: parts[index + 1],
   };
 }

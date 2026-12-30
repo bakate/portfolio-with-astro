@@ -27,5 +27,5 @@ The words of the site, for code, tests, issues and commits.
 - **Article**: a long piece, in the blog.
 - **Tip**: a short piece about one technique, with a difficulty.
 - **Draft**: an article or a tip built at its final address, but listed nowhere and hidden from search engines.
-- **Series**: articles and tips sharing a series name, in one language, read in order of publication.
+- **Series**: articles and tips read together in order of publication, in one language. Its id, the same in both languages, goes in their `series` field; its names are in `src/lib/series-names.ts`.
 - **Related posts**: the articles an article points to at its end.
