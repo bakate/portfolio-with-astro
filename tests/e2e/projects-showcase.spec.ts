@@ -35,11 +35,21 @@ const languages = {
 >;
 
 const featuredProjects = [
+  'Atelio',
+  'Restaurant Activation Cockpit',
   'Resume Studio',
   'Parent Up',
   'Terral Hub',
   'Avionics',
 ] as const;
+
+const largeProjects = [
+  'Atelio',
+  'Restaurant Activation Cockpit',
+  'Resume Studio',
+] as const;
+
+const compactProjects = ['Parent Up', 'Terral Hub', 'Avionics'] as const;
 
 const archivedProjects = [
   'Code Haven',
@@ -50,6 +60,18 @@ const archivedProjects = [
 
 /** Projects new to the site, with the links a visitor must find on their page. */
 const newProjects = [
+  {
+    name: 'Atelio',
+    slug: 'atelio',
+    demo: 'https://atelio-web.bakateba.workers.dev/',
+    repository: 'https://github.com/bakate/atelio-integration-api',
+  },
+  {
+    name: 'Restaurant Activation Cockpit',
+    slug: 'restaurant-activation-cockpit',
+    demo: 'https://restaurant-activation.netlify.app/',
+    repository: 'https://github.com/bakate/restaurant-activation-cockpit',
+  },
   {
     name: 'Resume Studio',
     slug: 'resume-studio',
@@ -63,6 +85,10 @@ const newProjects = [
     repository: 'https://github.com/bakate/b2b-order-platform',
   },
 ] as const;
+
+const projectsWithDemo = newProjects.filter(
+  (project) => project.demo !== undefined
+);
 
 /** Parent Up's repository is private; Terral Hub is shown through screenshots only. */
 const projectsWithoutPublicLinks = ['Parent Up', 'Terral Hub'] as const;
@@ -111,14 +137,16 @@ for (const language of Object.values(languages)) {
     });
   }
 
-  test(`Given Resume Studio, when a visitor opens its ${language.name} page, then it links to its live demo`, async ({
-    page,
-    request,
-  }) => {
-    const site = createSystemUnderTest({ page, request });
-    await site.visitorOpens(`${language.projectsPath}/resume-studio`);
-    await site.thenPageLinksTo('https://resume-studio.bakateba.workers.dev/');
-  });
+  for (const { name, slug, demo } of projectsWithDemo) {
+    test(`Given ${name}, when a visitor opens its ${language.name} page, then it links to its live demo`, async ({
+      page,
+      request,
+    }) => {
+      const site = createSystemUnderTest({ page, request });
+      await site.visitorOpens(`${language.projectsPath}/${slug}`);
+      await site.thenPageLinksTo(demo);
+    });
+  }
 
   test(`Given b2b-order-platform, which has no demo, when a visitor opens its ${language.name} page, then no demo button is shown`, async ({
     page,
@@ -129,16 +157,13 @@ for (const language of Object.values(languages)) {
     await site.thenPageHasNoLinkNamed(language.demoButton);
   });
 
-  test(`Given the ${language.name} home page on a wide screen, when a visitor reaches the featured projects, then Resume Studio and Parent Up are shown larger than Terral Hub and Avionics`, async ({
+  test(`Given the ${language.name} home page on a wide screen, when a visitor reaches the featured projects, then ${largeProjects.join(', ')} are shown larger than ${compactProjects.join(', ')}`, async ({
     page,
     request,
   }) => {
     const site = createSystemUnderTest({ page, request });
     await site.visitorOpens(language.home);
-    await site.thenProjectCardsAreShownLarger(
-      ['Resume Studio', 'Parent Up'],
-      ['Terral Hub', 'Avionics']
-    );
+    await site.thenProjectCardsAreShownLarger(largeProjects, compactProjects);
   });
 
   for (const project of projectsWithoutPublicLinks) {

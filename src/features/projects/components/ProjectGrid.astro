@@ -20,10 +20,10 @@ const levels = [
   'archive',
 ] as const satisfies ReadonlyArray<ShowcaseLevel>;
 
-/** A large card takes the whole row; compact cards share it, three at most. */
+/** A large card takes the whole row; compact cards share it by three when that fills every row, by two otherwise. */
 const columnsFor = (level: ShowcaseLevel, count: number) => {
   if (level === 'large') return '';
-  return level === 'compact' && count >= 3
+  return level === 'compact' && count % 3 === 0
     ? 'md:grid-cols-2 lg:grid-cols-3'
     : 'md:grid-cols-2';
 };

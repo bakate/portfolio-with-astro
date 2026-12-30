@@ -1,4 +1,193 @@
 export const projectsContent = {
+  atelio: {
+    title: 'Atelio',
+    description:
+      "Une API d'intégration qui remplace une v1 sans casser un seul client, et une app mobile de terrain qui ne perd aucun signalement, même hors réseau.",
+    detailedDescription:
+      "Atelio est une plateforme de terrain Lean fictive. Le projet remplace son API v1, dont les synchronisations perdent et dupliquent des tickets, par une v2 à curseur servie derrière la même adresse, puis ajoute une application mobile pour les équipes d'atelier.",
+    categoryText: 'API et application de terrain',
+    dateText: 'Décembre 2026',
+    imageAltText: "Le point du jour d'Atelio, vu par un chef d'équipe",
+    galleryImages: {
+      atelioHuddle: {
+        alt: "Point du jour d'Atelio : tickets nouveaux, bloqués, à vérifier et supprimés",
+        caption:
+          'Le point du jour : seulement les tickets qui comptent, les autres réduits à un nombre',
+      },
+      atelioReport: {
+        alt: "Formulaire de signalement d'un écart dans Atelio",
+        caption:
+          'Le signalement : chaque champ est sauvegardé à la saisie, et envoyé au retour du réseau',
+      },
+      atelioReference: {
+        alt: "Référence interactive de l'API v2 d'Atelio",
+        caption: "La référence interactive de l'API, décrite en OpenAPI",
+      },
+    },
+    caseStudy: {
+      context:
+        "Un groupe agroalimentaire de 40 sites copie ses tickets d'atelier dans son outil de BI par l'API v1 d'Atelio. Chaque matin, les chefs d'équipe passent aussi ces tickets en revue devant un tableau. Atelio, le groupe et toutes les données sont fictifs : le projet montre comment reprendre une API existante sans interrompre ses clients.",
+      problem:
+        "La v1 pagine par décalage, du plus récent au plus ancien. Si un ticket change ou disparaît pendant une synchronisation, les lignes glissent : des tickets sont perdus ou reçus deux fois, et ceux qui ont été supprimés restent dans l'entrepôt de données. Un seul jeton ouvre tous les sites. Sur le terrain, une zone sans réseau ou un double appui perd un signalement ou l'enregistre deux fois.",
+      architectureDecisions: [
+        "Un strangler par proxy : la v2 est le seul point d'entrée, sert /v2 et transmet /v1 au service Django sans rien y changer. Les clients migrent appel par appel, et les tests de contrat de la v1 sont rejoués à travers le proxy à chaque modification.",
+        "Une synchronisation par curseur : une position sur la date de mise à jour et l'identifiant, jamais un nombre de lignes. Les suppressions sont transmises comme des changements, et la lecture s'arrête à la plus ancienne transaction encore ouverte, pour ne rien manquer de ce qui est validé en retard.",
+        "Des clés d'API limitées à une branche de la hiérarchie des sites : cette limite est une condition de la requête SQL, pas un filtre appliqué après coup.",
+        "Des règles métier en fonctions pures, sans ports ni adaptateurs : l'architecture hexagonale a été écartée ici, et un ADR dit pourquoi.",
+        "Des écritures sûres : l'ETag empêche d'écraser le changement d'un collègue, et une clé d'idempotence fait qu'un signalement envoyé deux fois ne crée qu'un ticket.",
+        "L'application Vue n'est qu'un client de la v2, par HTTP. Le brouillon et la file d'envoi vivent dans le navigateur et survivent à un rechargement.",
+      ],
+      outcome:
+        "Sur la même synchronisation, avec les mêmes écritures concurrentes, la v1 perd 23 tickets, en duplique 7 et en garde 10 supprimés ; la v2, aucun. Cette comparaison est aussi un test : la CI échoue si la v2 en compte un seul. Dans l'application, le point du jour de la zone de démonstration montre 14 tickets sur 314. Les deux sont en ligne, sur des offres gratuites, avec des données synthétiques.",
+      learnings:
+        "La démonstration la plus convaincante est un test que l'on peut relancer : comparer les deux versions sur les mêmes écritures vaut mieux qu'un argumentaire. Le projet a été construit avec des agents de code, et ce qui les rend fiables est dans le dépôt : un glossaire, des décisions écrites, et des vérifications qui disent quoi corriger.",
+      diagram: `flowchart LR
+  app["Application de terrain<br/>Vue 3"]
+  bi["Clients d'intégration<br/>BI"]
+  entry["Point d'entrée et API v2<br/>Deno · Hono"]
+  v1["API v1<br/>Django"]
+  db[("PostgreSQL")]
+  app -- "/v2" --> entry
+  bi -- "/v1 et /v2" --> entry
+  entry -- "/v1 inchangée" --> v1
+  entry --> db
+  v1 --> db`,
+    },
+    keyFeatures: {
+      reliableSync: {
+        title: 'Synchronisation sans perte',
+        description:
+          'Un curseur opaque et des suppressions transmises : ni ticket perdu, ni doublon, ni ticket fantôme.',
+      },
+      stranglerProxy: {
+        title: 'Migration sans rupture',
+        description:
+          'La v1 reste servie à la même adresse, avec sa date de fin annoncée et un guide de migration.',
+      },
+      scopedKeys: {
+        title: "Clés d'API limitées",
+        description:
+          'Chaque clé ne voit que sa branche de sites ; elle se renouvelle et se révoque.',
+      },
+      offlineReport: {
+        title: 'Signalement hors réseau',
+        description:
+          'La saisie survit à une coupure et à un rechargement, puis part une seule fois.',
+      },
+      dailyHuddle: {
+        title: 'Point du jour',
+        description:
+          "Le chef d'équipe ne voit que les tickets nouveaux, bloqués, à vérifier ou supprimés depuis le dernier point.",
+      },
+      observability: {
+        title: 'Suivi de bout en bout',
+        description:
+          "Les traces de l'application et de l'API se rejoignent dans Honeycomb ; les erreurs arrivent dans Sentry.",
+      },
+    },
+    challenges:
+      'Remplacer une API dont les défauts sont connus sans casser un seul de ses clients.',
+    learnings:
+      'Une promesse comme « aucun ticket perdu » se vérifie sur une vraie base, avec des écritures concurrentes.',
+  },
+  restaurantCockpit: {
+    title: 'Restaurant Activation Cockpit',
+    description:
+      "Un cockpit qui dit à chaque account manager quels restaurants appeler cette semaine, pourquoi, et quoi leur dire. Chaque priorité s'explique.",
+    detailedDescription:
+      "Un outil interne pour une plateforme de réservation fictive : une chaîne de données complète, de l'ingestion à la liste d'appels, où chaque score est une somme de raisons lisibles.",
+    categoryText: 'Outil interne et données',
+    dateText: 'Décembre 2026',
+    imageAltText:
+      "La liste d'appels du cockpit, avec les raisons de chaque priorité",
+    galleryImages: {
+      restaurantCockpitCallList: {
+        alt: "Liste d'appels du cockpit : score, raisons et actions de chaque restaurant",
+        caption:
+          "La liste d'appels : chaque score est détaillé, avec l'action qui y répond",
+      },
+      restaurantCockpitEmailDraft: {
+        alt: "Brouillon d'e-mail à un restaurant, modifiable avant copie",
+        caption:
+          "Le brouillon d'e-mail, écrit à partir de faits calculés ; le cockpit n'envoie rien",
+      },
+      restaurantCockpitCohorts: {
+        alt: "Taux d'activation des cohortes mensuelles, en courbe et en tableau",
+        caption:
+          "Les cohortes : le taux d'activation, et la vérification du seuil qui le définit",
+      },
+      restaurantCockpitBlockedRestaurants: {
+        alt: 'Liste des restaurants bloqués avant leur mise en ligne',
+        caption:
+          "Les restaurants bloqués, pour l'équipe onboarding, avec ce qui leur manque",
+      },
+    },
+    caseStudy: {
+      context:
+        'Chez Tablée, une plateforme de réservation fictive, un quart des nouveaux restaurants résilient dans les six mois, la plupart à la fin de leur engagement de trois mois. Le lundi matin, les account managers cherchent dans trois outils qui appeler, et finissent par rappeler celui qui se plaint le plus fort.',
+      problem:
+        "Il fallait une priorité que l'on puisse expliquer au téléphone : un score opaque ne serait pas suivi. Les données viennent de trois sources, arrivent parfois deux fois ou en retard, et ne désignent pas toujours le même restaurant de la même façon. Dernière contrainte : aucun coût d'hébergement.",
+      architectureDecisions: [
+        "« Activé » est défini avant d'être calculé : 10 réservations honorées dans les 30 jours suivant la mise en ligne. Les seuils sont des réglages, vérifiés sur l'historique des cohortes.",
+        "Un score sans terme caché : la somme des poids des raisons qui s'appliquent, chacune avec ses chiffres et l'action qui y répond. Un modèle appris a été écarté, faute d'historique réel.",
+        "Une ingestion idempotente en REST avec NestJS, qui ne fait qu'enregistrer. dbt rapproche ensuite les identités, met en quarantaine ce qu'il ne reconnaît pas, et calcule les indicateurs.",
+        "Un reverse ETL en une seule transaction copie ces résultats dans le schéma que lit l'API GraphQL. S'il échoue, le cockpit garde la dernière version valide.",
+        "L'IA derrière un port : elle ne reçoit que des faits calculés, ne calcule aucun score et n'envoie rien ; l'API refuse un brouillon qui promet une remise. En production, un rédacteur déterministe tient ce rôle, pour rester à coût zéro.",
+        "Les règles d'architecture sont vérifiées par Biome : couches, frontières entre modules et noms des scénarios de test.",
+      ],
+      outcome:
+        "Le cockpit est en ligne, avec quatre points de vue : account manager, team lead, head of sales et équipe onboarding. Chaque nuit, un traitement simule la journée, l'ingère, reconstruit les indicateurs et met à jour le cockpit ; une alerte part s'il échoue. L'historique couvre douze mois de données synthétiques et déterministes : il prouve que la chaîne fonctionne, pas un effet commercial.",
+      learnings:
+        "Le plus utile a été de définir les mots avant le code : « en ligne » et « activé » ne sont pas le même état, et les confondre fausse tous les chiffres. Une priorité que l'on peut lire raison par raison se discute et se corrige ; une note sur 100, non.",
+      diagram: `flowchart LR
+  sources["CRM, back-office<br/>et réservations simulés"]
+  ingestion["Ingestion REST<br/>NestJS"]
+  raw[("Schéma raw")]
+  dbt["dbt<br/>identités, score, cohortes"]
+  cockpit[("Schéma cockpit")]
+  graphql["API GraphQL<br/>NestJS"]
+  web["Cockpit<br/>React"]
+  sources --> ingestion --> raw --> dbt
+  dbt -- "reverse ETL" --> cockpit
+  cockpit --> graphql --> web`,
+    },
+    keyFeatures: {
+      explainedPriority: {
+        title: 'Priorités expliquées',
+        description:
+          'Chaque restaurant à appeler vient avec ses raisons, leur poids et une comparaison avec des restaurants similaires.',
+      },
+      emailDraft: {
+        title: "Brouillon d'e-mail",
+        description:
+          "Un brouillon écrit à partir des faits, à relire et à modifier. Rien n'est enregistré ni envoyé.",
+      },
+      cohortTracking: {
+        title: 'Suivi des cohortes',
+        description:
+          "Le taux d'activation au jour 37 de chaque cohorte, et l'écart de résiliation qui valide le seuil.",
+      },
+      dataQuality: {
+        title: 'Qualité des données visible',
+        description:
+          'Les enregistrements impossibles à rapprocher sont mis en quarantaine, comptés et affichés avec leur motif.',
+      },
+      nightlyBatch: {
+        title: 'Traitement de nuit surveillé',
+        description:
+          'Chaque étape est mesurée dans Grafana Cloud, avec une alerte en cas d’échec ou de silence.',
+      },
+      infrastructureAsCode: {
+        title: 'Infrastructure décrite en code',
+        description:
+          'Terraform crée la base Neon, le service Render et la supervision, sur des offres gratuites.',
+      },
+    },
+    challenges:
+      'Donner une priorité à chaque appel sans jamais produire un chiffre que personne ne sait expliquer.',
+    learnings:
+      'Définir les mots du métier avant de calculer évite de fausser tous les indicateurs.',
+  },
   parentUp: {
     title: 'Parent Up',
     description: 'Plateforme de coordination pour parents séparés.',

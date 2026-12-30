@@ -2,6 +2,195 @@ import type { TranslationOf } from '@/i18n/translation';
 import type { projectsContent as french } from '@/i18n/languages/fr/projects';
 
 export const projectsContent = {
+  atelio: {
+    title: 'Atelio',
+    description:
+      'An integration API that replaces a v1 without breaking a single client, and a mobile shop-floor app that never loses a report, even offline.',
+    detailedDescription:
+      'Atelio is a fictional Lean shop-floor platform. The project replaces its v1 API, whose syncs lose and duplicate tickets, with a cursor-based v2 behind the same address, then adds a mobile app for shop-floor teams.',
+    categoryText: 'API and shop-floor app',
+    dateText: 'December 2026',
+    imageAltText: 'Atelio’s daily huddle, as a team lead sees it',
+    galleryImages: {
+      atelioHuddle: {
+        alt: 'Atelio’s daily huddle: new, stalled, to verify and deleted tickets',
+        caption:
+          'The daily huddle: only the tickets that matter, the rest reduced to a count',
+      },
+      atelioReport: {
+        alt: 'Form to report a deviation in Atelio',
+        caption:
+          'The report: every field is saved as it is typed, and sent when the network returns',
+      },
+      atelioReference: {
+        alt: 'Interactive reference of Atelio’s v2 API',
+        caption: 'The interactive API reference, described in OpenAPI',
+      },
+    },
+    caseStudy: {
+      context:
+        'A food-industry group with 40 sites copies its shop-floor tickets into its BI through Atelio’s v1 API. Every morning, team leads also review those tickets at a board. Atelio, the group and all the data are fictional: the project shows how to take over an existing API without interrupting its clients.',
+      problem:
+        'v1 pages by offset, latest first. When a ticket changes or disappears during a sync, the rows shift: tickets are lost or received twice, and deleted ones stay in the warehouse. A single token opens every site. On the shop floor, a dead zone or a double tap loses a report or records it twice.',
+      architectureDecisions: [
+        'A strangler by proxy: v2 is the only entry point, serves /v2 and forwards /v1 to the Django service unchanged. Clients migrate call by call, and v1’s contract tests are replayed through the proxy on every change.',
+        'A sync by cursor: a position over the update time and the id, never a row count. Deletions are sent as changes, and reading stops at the oldest transaction still open, so that nothing committed late is missed.',
+        'API keys scoped to a branch of the site hierarchy: the scope is a condition of the SQL query, not a filter applied afterwards.',
+        'Business rules as pure functions, without ports or adapters: hexagonal architecture was set aside here, and an ADR says why.',
+        'Safe writes: the ETag keeps anyone from overwriting a colleague’s change, and an idempotency key makes a report sent twice a single ticket.',
+        'The Vue app is only a client of v2, over HTTP. The draft and the send queue live in the browser and survive a reload.',
+      ],
+      outcome:
+        'On the same sync, with the same concurrent writes, v1 loses 23 tickets, duplicates 7 and keeps 10 deleted ones; v2, none. That comparison is also a test: CI fails if v2 counts a single one. In the app, the demonstration zone’s huddle shows 14 tickets out of 314. Both are live, on free plans, with synthetic data.',
+      learnings:
+        'The most convincing demonstration is a test anyone can run again: comparing both versions on the same writes beats any pitch. The project was built with coding agents, and what makes them reliable is in the repository: a glossary, written decisions, and checks that say what to fix.',
+      diagram: `flowchart LR
+  app["Shop-floor app<br/>Vue 3"]
+  bi["Integration clients<br/>BI"]
+  entry["Entry point and v2 API<br/>Deno · Hono"]
+  v1["v1 API<br/>Django"]
+  db[("PostgreSQL")]
+  app -- "/v2" --> entry
+  bi -- "/v1 and /v2" --> entry
+  entry -- "/v1 unchanged" --> v1
+  entry --> db
+  v1 --> db`,
+    },
+    keyFeatures: {
+      reliableSync: {
+        title: 'Lossless sync',
+        description:
+          'An opaque cursor and reported deletions: no lost ticket, no duplicate, no ghost ticket.',
+      },
+      stranglerProxy: {
+        title: 'Migration without a break',
+        description:
+          'v1 is still served at the same address, with an announced end date and a migration guide.',
+      },
+      scopedKeys: {
+        title: 'Scoped API keys',
+        description:
+          'Each key sees its own branch of sites only; it can be rotated and revoked.',
+      },
+      offlineReport: {
+        title: 'Offline reports',
+        description:
+          'What was typed survives a network cut and a reload, then is sent exactly once.',
+      },
+      dailyHuddle: {
+        title: 'Daily huddle',
+        description:
+          'The team lead sees only the tickets that are new, stalled, to verify or deleted since the last huddle.',
+      },
+      observability: {
+        title: 'End-to-end tracing',
+        description:
+          'Traces from the app and the API meet in Honeycomb; errors land in Sentry.',
+      },
+    },
+    challenges:
+      'Replacing an API with known flaws without breaking a single one of its clients.',
+    learnings:
+      'A promise such as “no lost ticket” is checked on a real database, with concurrent writes.',
+  },
+  restaurantCockpit: {
+    title: 'Restaurant Activation Cockpit',
+    description:
+      'A cockpit that tells each account manager which restaurants to call this week, why, and what to say. Every priority can be explained.',
+    detailedDescription:
+      'An internal tool for a fictional booking platform: a complete data pipeline, from ingestion to the call list, where every score is a sum of readable reasons.',
+    categoryText: 'Internal tool and data',
+    dateText: 'December 2026',
+    imageAltText:
+      'The cockpit’s call list, with the reasons behind each priority',
+    galleryImages: {
+      restaurantCockpitCallList: {
+        alt: 'The cockpit’s call list: score, reasons and actions for each restaurant',
+        caption:
+          'The call list: every score is broken down, with the action that answers it',
+      },
+      restaurantCockpitEmailDraft: {
+        alt: 'Draft email to a restaurant, editable before copying',
+        caption:
+          'The draft email, written from computed facts; the cockpit sends nothing',
+      },
+      restaurantCockpitCohorts: {
+        alt: 'Activation rate of the monthly cohorts, as a chart and a table',
+        caption:
+          'The cohorts: the activation rate, and the check of the threshold that defines it',
+      },
+      restaurantCockpitBlockedRestaurants: {
+        alt: 'List of restaurants blocked before going live',
+        caption:
+          'The blocked restaurants, for the onboarding team, with what each one misses',
+      },
+    },
+    caseStudy: {
+      context:
+        'At Tablée, a fictional booking platform, a quarter of new restaurants cancel within six months, most of them when their three-month commitment ends. On Monday mornings, account managers search three tools for whom to call, and end up calling whoever complains loudest.',
+      problem:
+        'The priority had to be one you can explain over the phone: nobody would follow an opaque score. The data comes from three sources, sometimes arrives twice or late, and does not always name the same restaurant the same way. One last constraint: no hosting cost.',
+      architectureDecisions: [
+        '“Activated” is defined before it is computed: 10 seated bookings within 30 days of going live. The thresholds are settings, checked against the history of the cohorts.',
+        'A score with no hidden term: the sum of the weights of the reasons that apply, each with its numbers and the action that answers it. A learned model was set aside, for lack of real history.',
+        'Idempotent REST ingestion with NestJS, which only lands records. dbt then resolves identities, quarantines what it cannot match, and computes the metrics.',
+        'A reverse ETL in a single transaction copies those results into the schema the GraphQL API reads. If it fails, the cockpit keeps the last valid version.',
+        'The AI behind a port: it receives computed facts only, computes no score and sends nothing; the API refuses a draft that promises a discount. In production, a deterministic writer plays that part, to stay at zero cost.',
+        'Architecture rules checked by Biome: layers, module boundaries and the names of test scenarios.',
+      ],
+      outcome:
+        'The cockpit is live, with four points of view: account manager, team lead, head of sales and onboarding team. Every night, a batch simulates the day, ingests it, rebuilds the metrics and updates the cockpit; an alert goes out if it fails. The history covers twelve months of synthetic, deterministic data: it proves that the pipeline works, not a business effect.',
+      learnings:
+        'The most useful step was defining the words before the code: “live” and “activated” are not the same state, and mixing them up skews every figure. A priority you can read reason by reason can be discussed and corrected; a mark out of 100 cannot.',
+      diagram: `flowchart LR
+  sources["Simulated CRM,<br/>back office and bookings"]
+  ingestion["REST ingestion<br/>NestJS"]
+  raw[("raw schema")]
+  dbt["dbt<br/>identities, score, cohorts"]
+  cockpit[("cockpit schema")]
+  graphql["GraphQL API<br/>NestJS"]
+  web["Cockpit<br/>React"]
+  sources --> ingestion --> raw --> dbt
+  dbt -- "reverse ETL" --> cockpit
+  cockpit --> graphql --> web`,
+    },
+    keyFeatures: {
+      explainedPriority: {
+        title: 'Explained priorities',
+        description:
+          'Each restaurant to call comes with its reasons, their weight and a comparison with similar restaurants.',
+      },
+      emailDraft: {
+        title: 'Draft email',
+        description:
+          'A draft written from the facts, to review and edit. Nothing is stored or sent.',
+      },
+      cohortTracking: {
+        title: 'Cohort tracking',
+        description:
+          'Each cohort’s activation rate at day 37, and the churn gap that validates the threshold.',
+      },
+      dataQuality: {
+        title: 'Visible data quality',
+        description:
+          'Records that cannot be matched are quarantined, counted and shown with their reason.',
+      },
+      nightlyBatch: {
+        title: 'Monitored nightly batch',
+        description:
+          'Every step is measured in Grafana Cloud, with an alert on failure or silence.',
+      },
+      infrastructureAsCode: {
+        title: 'Infrastructure as code',
+        description:
+          'Terraform creates the Neon database, the Render service and the monitoring, on free plans.',
+      },
+    },
+    challenges:
+      'Giving every call a priority without ever producing a figure nobody can explain.',
+    learnings:
+      'Defining the business terms before computing anything keeps every metric right.',
+  },
   parentUp: {
     title: 'Parent Up',
     description: 'Coordination platform for separated parents.',
