@@ -51,13 +51,10 @@ export type ContactFormApiResponse =
   | {
       status: 'success';
       message: string;
-      data?: unknown; // Resend data on success
     }
   | {
       status: 'error';
       message: string;
       // For Zod validation errors
       errors?: Record<string, Array<string> | undefined>;
-      // For other errors (Resend, unexpected)
-      error?: string;
     };

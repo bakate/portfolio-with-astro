@@ -14,4 +14,4 @@ A page or a feature imports another feature through `@/features/<feature>`, its 
 ## Consequences
 
 - A feature's files can move without touching its callers.
-- The contact API route imports the form's schema directly, with a `biome-ignore`: the index would load the whole page into the server function.
+- The contact API route imports `src/features/contact/server.ts` directly, with a `biome-ignore`: the index would load the whole page into the server function.

@@ -45,6 +45,24 @@ export default defineConfig({
         access: 'public',
         optional: true,
       }),
+      // Secrets are read when the contact function runs, so the build never
+      // holds them. Optional: the site builds without them, and the contact
+      // form then says the message was not sent.
+      RESEND_API_KEY: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      RESEND_FROM_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      CONTACT_FORM_TO_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
   },
 

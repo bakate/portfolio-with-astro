@@ -30,7 +30,7 @@ The code is the reference: copy what is next to your change. `pnpm check` and `p
 
 ## What the code does not say
 
-- `pnpm preview` does not work: the Vercel adapter refuses it. `vercel dev` serves the contact form's API route, which the test suite does not cover.
+- `pnpm preview` does not work: the Vercel adapter refuses it. `vercel dev` serves the contact form's API route; the test suite runs its built function with Resend played by a stand-in.
 - `pnpm exec playwright test <file>` runs on the last build; `pnpm test:e2e` builds first.
 - `pnpm check:links` calls third-party sites, so it runs weekly in CI, not on pull requests.
 - Brand icons come from `react-icons`: lucide 1.x dropped them.
