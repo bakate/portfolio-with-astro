@@ -1,55 +1,17 @@
 ---
 import { BlogPostDetailScreen } from '@/features/blog';
-import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
-import { getCollection, getEntries, render } from 'astro:content';
-
-const lang = defaultLanguage as LanguageCode;
+import { defaultLanguage } from '@/i18n/ui';
+import { getEntriesToBuild } from '@/lib/published-content';
 
 export async function getStaticPaths() {
-  // Drafts are built at their final address but never listed (see index.astro),
-  // so they can be reviewed through a hidden URL; the layout marks them noindex.
-  const blogEntries = await getCollection('blog', ({ data }) => {
-    return data.lang === defaultLanguage;
-  });
-  return blogEntries.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
+  const entries = await getEntriesToBuild('blog', defaultLanguage);
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
   }));
 }
-const { post } = Astro.props;
 
-const baseRelatedPosts = post.data.relatedPosts
-  ? await getEntries(post.data.relatedPosts)
-  : [];
-
-const enrichedRelatedPostsPromises = baseRelatedPosts.map(
-  async (relatedEntry) => {
-    if (!relatedEntry) return null;
-    const { remarkPluginFrontmatter: relatedFm } = await render(relatedEntry);
-    return {
-      id: relatedEntry.id,
-      slug: relatedEntry.id,
-      collection: relatedEntry.collection,
-      data: {
-        ...relatedEntry.data,
-        readingTimeMinutes: relatedFm.readingTimeMinutes,
-      },
-    };
-  }
-);
-const finalRelatedPosts = (
-  await Promise.all(enrichedRelatedPostsPromises)
-).filter((p) => p !== null);
-
-const { Content, headings, remarkPluginFrontmatter } = await render(post);
+const { entry } = Astro.props;
 ---
 
-<BlogPostDetailScreen
-  post={post}
-  readingTimeMinutes={remarkPluginFrontmatter.readingTimeMinutes}
-  lang={lang}
-  headings={headings}
-  relatedPosts={finalRelatedPosts}
->
-  <Content />
-</BlogPostDetailScreen>
+<BlogPostDetailScreen post={entry} />

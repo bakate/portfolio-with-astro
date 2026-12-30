@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from '@/i18n/ui';
+import { languageOfEntry } from '@/lib/published-content';
 import {
   getSeriesPlace,
   type SeriesEntry,
@@ -10,7 +11,7 @@ type Props = { entry: SeriesEntry };
 
 const { entry } = Astro.props;
 const place = await getSeriesPlace(entry);
-const t = useTranslations(entry.data.lang, 'series');
+const t = useTranslations(languageOfEntry(entry), 'series');
 const kindLabel = {
   blog: t('article'),
   tips: t('tip'),

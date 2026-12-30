@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { ui, type LanguageCode } from '@/i18n/ui';
+import { ui, type LanguageCode, languageOfPage } from '@/i18n/ui';
 import {
   ProjectScreen,
   getTranslatedProjects,
@@ -21,7 +21,7 @@ export async function getStaticPaths() {
   return paths;
 }
 
-const lang = Astro.currentLocale as LanguageCode;
+const lang = languageOfPage(Astro.currentLocale);
 const { project } = Astro.props as { project: TranslatedProject };
 const t = ui[lang];
 

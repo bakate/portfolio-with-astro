@@ -1,8 +1,8 @@
 ---
 import { AllBlogPostsScreen } from '@/features/blog';
-import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
+import { languageOfPage } from '@/i18n/ui';
 
-const lang = (Astro.currentLocale ?? defaultLanguage) as LanguageCode;
+const lang = languageOfPage(Astro.currentLocale);
 ---
 
 <AllBlogPostsScreen lang={lang} />

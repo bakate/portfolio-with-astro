@@ -2,10 +2,9 @@
 import { Image } from 'astro:assets';
 import logo from '@/assets/logo.svg';
 import logoDark from '@/assets/logo-dark.svg';
-import { defaultLanguage, type LanguageCode } from '@/i18n/ui';
+import { languageOfPage } from '@/i18n/ui';
 import { getRelativeLocaleUrl } from 'astro:i18n';
-const currentLocale =
-  (Astro.currentLocale as LanguageCode | undefined) ?? defaultLanguage;
+const currentLocale = languageOfPage(Astro.currentLocale);
 ---
 
 <a href={getRelativeLocaleUrl(currentLocale)}>

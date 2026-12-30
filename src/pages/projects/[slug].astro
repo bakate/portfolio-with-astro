@@ -5,7 +5,7 @@ import {
   getTranslatedProjects,
   type TranslatedProject,
 } from '@/features/projects';
-import { ui, type LanguageCode } from '@/i18n/ui';
+import { ui, type LanguageCode, languageOfPage } from '@/i18n/ui';
 
 export async function getStaticPaths() {
   const lang: LanguageCode = 'fr';
@@ -20,7 +20,7 @@ export async function getStaticPaths() {
   }
   return paths;
 }
-const lang = Astro.currentLocale as LanguageCode;
+const lang = languageOfPage(Astro.currentLocale);
 const { project } = Astro.props as { project: TranslatedProject };
 
 const t = ui[lang];

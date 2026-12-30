@@ -5,6 +5,7 @@ import {
   useTranslations,
   type LanguageCode,
   languages,
+  languageOfPage,
 } from '@/i18n/ui';
 import Analytics from '@/components/Analytics.astro';
 import Footer from '@/components/Footer.astro';
@@ -44,8 +45,7 @@ export type NavItem = {
 };
 
 const { pageTitle, pageDescription, noIndex = false } = Astro.props;
-const lang =
-  (Astro.currentLocale as LanguageCode | undefined) ?? defaultLanguage;
+const lang = languageOfPage(Astro.currentLocale);
 const currentPathname = Astro.url.pathname;
 
 const tSite = useTranslations(lang, 'site');
