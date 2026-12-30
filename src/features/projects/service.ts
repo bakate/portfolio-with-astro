@@ -7,6 +7,11 @@ import {
   afrikaZonSearch,
 } from '@/assets/projects/afrikazon';
 import {
+  atelioHuddle,
+  atelioReference,
+  atelioReport,
+} from '@/assets/projects/atelio';
+import {
   afrikaZonPreviewImage,
   cmsPreviewImage,
   codeHavenPreviewImage,
@@ -39,6 +44,12 @@ import {
   parentUpTrustedCircle,
 } from '@/assets/projects/parentup';
 import {
+  restaurantCockpitBlockedRestaurants,
+  restaurantCockpitCallList,
+  restaurantCockpitCohorts,
+  restaurantCockpitEmailDraft,
+} from '@/assets/projects/restaurantcockpit';
+import {
   resumeStudioIntake,
   resumeStudioLanding,
   resumeStudioProcessingPolicy,
@@ -66,6 +77,78 @@ import type { CaseStudy, ProjectData, TranslatedProject } from './type';
  * (large cards, then compact ones), archives last.
  */
 const projectsData: Array<ProjectData> = [
+  {
+    id: 'atelio',
+    slug: 'atelio',
+    showcase: 'large',
+    onHomePage: true,
+    imageUrl: atelioHuddle,
+    projectUrl: 'https://atelio-web.bakateba.workers.dev/',
+    codeUrl: 'https://github.com/bakate/atelio-integration-api',
+    tags: [
+      'TypeScript',
+      'Deno',
+      'Hono',
+      'PostgreSQL',
+      'Vue 3',
+      'OpenAPI',
+      'Django',
+      'Playwright',
+    ],
+    category: 'API and shop-floor app',
+    date: '2026-12-27',
+    galleryImages: [
+      { id: 'atelioHuddle', src: atelioHuddle },
+      { id: 'atelioReport', src: atelioReport },
+      { id: 'atelioReference', src: atelioReference },
+    ],
+    keyFeatures: [
+      { id: 'reliableSync' },
+      { id: 'stranglerProxy' },
+      { id: 'scopedKeys' },
+      { id: 'offlineReport' },
+      { id: 'dailyHuddle' },
+      { id: 'observability' },
+    ],
+  },
+  {
+    id: 'restaurantCockpit',
+    slug: 'restaurant-activation-cockpit',
+    showcase: 'large',
+    onHomePage: true,
+    imageUrl: restaurantCockpitCallList,
+    projectUrl: 'https://restaurant-activation.netlify.app/',
+    codeUrl: 'https://github.com/bakate/restaurant-activation-cockpit',
+    tags: [
+      'TypeScript',
+      'NestJS',
+      'GraphQL',
+      'React',
+      'dbt',
+      'PostgreSQL',
+      'Hexagonal Architecture',
+      'Terraform',
+    ],
+    category: 'Internal tool and data',
+    date: '2026-12-28',
+    galleryImages: [
+      { id: 'restaurantCockpitCallList', src: restaurantCockpitCallList },
+      { id: 'restaurantCockpitEmailDraft', src: restaurantCockpitEmailDraft },
+      { id: 'restaurantCockpitCohorts', src: restaurantCockpitCohorts },
+      {
+        id: 'restaurantCockpitBlockedRestaurants',
+        src: restaurantCockpitBlockedRestaurants,
+      },
+    ],
+    keyFeatures: [
+      { id: 'explainedPriority' },
+      { id: 'emailDraft' },
+      { id: 'cohortTracking' },
+      { id: 'dataQuality' },
+      { id: 'nightlyBatch' },
+      { id: 'infrastructureAsCode' },
+    ],
+  },
   {
     id: 'resumeStudio',
     slug: 'resume-studio',
@@ -116,7 +199,7 @@ const projectsData: Array<ProjectData> = [
   {
     id: 'parentUp',
     slug: 'parent-up',
-    showcase: 'large',
+    showcase: 'compact',
     onHomePage: true,
     imageUrl: parentUpPreviewImage,
     tags: [

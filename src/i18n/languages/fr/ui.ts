@@ -280,7 +280,7 @@ export const uiLabels = {
     architectureTitle: 'Décisions d’architecture',
     outcomeTitle: 'Résultat',
     caseStudyLearningsTitle: 'Enseignements',
-    diagramName: 'Architecture de {project}',
+    diagramName: 'Architecture du projet {project}',
   },
   projectsPage: {
     title: 'Projets',

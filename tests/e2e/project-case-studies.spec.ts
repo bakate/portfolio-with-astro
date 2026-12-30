@@ -16,7 +16,10 @@ type Language = {
   projectsPath: string;
   codeButton: string;
   sections: ReadonlyArray<{ anchor: string; heading: string }>;
-  projects: { resumeStudio: CaseStudyPage; parentUp: CaseStudyPage };
+  projects: Record<
+    'atelio' | 'restaurantCockpit' | 'resumeStudio' | 'parentUp',
+    CaseStudyPage
+  >;
 };
 
 const languages = {
@@ -33,17 +36,29 @@ const languages = {
       { anchor: 'gallery', heading: 'Galerie' },
     ],
     projects: {
+      atelio: {
+        name: 'Atelio',
+        slug: 'atelio',
+        contextExcerpt: 'groupe agroalimentaire de 40 sites',
+        diagramName: 'Architecture du projet Atelio',
+      },
+      restaurantCockpit: {
+        name: 'Restaurant Activation Cockpit',
+        slug: 'restaurant-activation-cockpit',
+        contextExcerpt: 'un quart des nouveaux restaurants',
+        diagramName: 'Architecture du projet Restaurant Activation Cockpit',
+      },
       resumeStudio: {
         name: 'Resume Studio',
         slug: 'resume-studio',
         contextExcerpt: 'adapter son CV à chaque offre',
-        diagramName: 'Architecture de Resume Studio',
+        diagramName: 'Architecture du projet Resume Studio',
       },
       parentUp: {
         name: 'Parent Up',
         slug: 'parent-up',
         contextExcerpt: 'parents séparés',
-        diagramName: 'Architecture de Parent Up',
+        diagramName: 'Architecture du projet Parent Up',
       },
     },
   },
@@ -60,6 +75,18 @@ const languages = {
       { anchor: 'gallery', heading: 'Gallery' },
     ],
     projects: {
+      atelio: {
+        name: 'Atelio',
+        slug: 'atelio',
+        contextExcerpt: 'food-industry group with 40 sites',
+        diagramName: 'Atelio architecture',
+      },
+      restaurantCockpit: {
+        name: 'Restaurant Activation Cockpit',
+        slug: 'restaurant-activation-cockpit',
+        contextExcerpt: 'a quarter of new restaurants',
+        diagramName: 'Restaurant Activation Cockpit architecture',
+      },
       resumeStudio: {
         name: 'Resume Studio',
         slug: 'resume-studio',
