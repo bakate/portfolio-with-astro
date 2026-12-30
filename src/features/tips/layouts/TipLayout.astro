@@ -3,6 +3,7 @@ import SeriesNav from '@/components/SeriesNav.astro';
 import TableOfContents from '@/components/TableOfContents.astro';
 import { ui, useTranslations } from '@/i18n/ui';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSeriesName } from '@/lib/series';
 import { formatDate } from '@/lib/utils';
 import type { CollectionEntry } from 'astro:content';
 import { getRelativeLocaleUrl } from 'astro:i18n';
@@ -23,11 +24,11 @@ const {
   updatedDate,
   difficulty,
   lang,
-  series,
   tags = [],
 } = tip.data;
 const t = useTranslations(lang, 'tipsPage');
 const tSeries = useTranslations(lang, 'series');
+const seriesName = getSeriesName(tip);
 
 const difficultyLabel = difficultyLabels(ui[lang].tipsPage);
 
@@ -90,9 +91,9 @@ const editUrl = `https://github.com/bakate/portfolio/edit/main/${tip.filePath}`;
           ) : null
         }
         {
-          series ? (
+          seriesName ? (
             <p class="mt-2 text-sm font-medium text-primary">
-              {tSeries('label')} · {series}
+              {tSeries('label')} · {seriesName}
             </p>
           ) : null
         }
@@ -102,15 +103,7 @@ const editUrl = `https://github.com/bakate/portfolio/edit/main/${tip.filePath}`;
         <slot />
       </div>
 
-      {
-        series ? (
-          <SeriesNav
-            series={series}
-            lang={lang}
-            current={{ kind: 'tips', id: tip.id }}
-          />
-        ) : null
-      }
+      <SeriesNav entry={tip} />
 
       <p class="mt-16 border-t border-border pt-8 text-sm">
         <a

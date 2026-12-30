@@ -1,5 +1,6 @@
 import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { seriesIds } from '@/lib/series-names';
 
 const blogCollection = defineCollection({
   loader: glob({
@@ -19,8 +20,7 @@ const blogCollection = defineCollection({
       image: z.string().optional(),
       tags: z.array(z.string()).optional(),
       relatedPosts: z.array(reference('blog')),
-      // Entries sharing a series name (blog and tips alike) read as one series, ordered by pubDate.
-      series: z.string().optional(),
+      series: z.enum(seriesIds).optional(),
       readingTimeMinutes: z.number().optional(), // Added by remark plugin
       isDraft: z.boolean(),
       lang: z.enum(['fr', 'en']).optional().default('fr'),
@@ -50,7 +50,7 @@ const tipsCollection = defineCollection({
       lang: z.enum(['fr', 'en']).optional().default('fr'),
       readingTimeMinutes: z.number().optional(), // Added by remark plugin
       relatedTips: z.array(reference('tips')).optional(),
-      series: z.string().optional(),
+      series: z.enum(seriesIds).optional(),
       featured: z.boolean().optional(),
       difficulty: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
     }),

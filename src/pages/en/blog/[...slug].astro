@@ -45,15 +45,11 @@ const { Content, headings, remarkPluginFrontmatter } = await render(post);
 ---
 
 <BlogPostDetailScreen
-  id={post.id}
-  post={{
-    ...post.data,
-    readingTimeMinutes: remarkPluginFrontmatter.readingTimeMinutes,
-  }}
+  post={post}
+  readingTimeMinutes={remarkPluginFrontmatter.readingTimeMinutes}
   lang={lang}
   headings={headings}
   relatedPosts={finalRelatedPosts}
-  filePath={post.filePath ? post.filePath : ''}
 >
   <Content />
 </BlogPostDetailScreen>

@@ -4,6 +4,7 @@ import TableOfContents from '@/components/TableOfContents.astro';
 import type { LanguageCode } from '@/i18n/ui';
 import { useTranslations } from '@/i18n/ui';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSeriesName } from '@/lib/series';
 import { formatDate } from '@/lib/utils';
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
@@ -12,19 +13,19 @@ import { ArrowLeft } from 'lucide-react';
 import EditorialEntry from '@/components/EditorialEntry.astro';
 
 type Props = {
-  id: string;
-  post: CollectionEntry<'blog'>['data'] & { readingTimeMinutes: number };
+  post: CollectionEntry<'blog'>;
+  readingTimeMinutes: number;
   lang: LanguageCode;
   headings: Array<{ depth: number; text: string; slug: string }>;
   relatedPosts: Array<CollectionEntry<'blog'>>;
-  filePath: string;
 };
 
-const { id, post, lang, headings, relatedPosts, filePath } = Astro.props;
+const { post, readingTimeMinutes, lang, headings, relatedPosts } = Astro.props;
 
-const editUrl = `https://github.com/bakate/portfolio/edit/main/${filePath}`;
+const editUrl = `https://github.com/bakate/portfolio/edit/main/${post.filePath}`;
 const t = useTranslations(lang, 'blogPost');
 const tSeries = useTranslations(lang, 'series');
+const seriesName = getSeriesName(post);
 const blogHref = getRelativeLocaleUrl(lang, '/blog');
 const {
   title,
@@ -32,15 +33,14 @@ const {
   pubDate,
   updatedDate,
   heroImage,
-  series,
   tags = [],
-} = post;
+} = post.data;
 ---
 
 <BaseLayout
   pageTitle={title}
   pageDescription={description}
-  noIndex={post.isDraft}
+  noIndex={post.data.isDraft}
 >
   <div
     class="grid grid-cols-1 gap-12 py-12 md:py-16 xl:grid-cols-[minmax(0,75ch)_250px] xl:justify-between"
@@ -77,7 +77,7 @@ const {
             ) : null
           }
           {' · '}
-          {`${post.readingTimeMinutes} ${t('readingTimeSuffix')}`}
+          {`${readingTimeMinutes} ${t('readingTimeSuffix')}`}
         </p>
         {
           tags.length > 0 ? (
@@ -85,9 +85,9 @@ const {
           ) : null
         }
         {
-          series ? (
+          seriesName ? (
             <p class="mt-2 text-sm font-medium text-primary">
-              {tSeries('label')} · {series}
+              {tSeries('label')} · {seriesName}
             </p>
           ) : null
         }
@@ -108,15 +108,7 @@ const {
         <slot />
       </div>
 
-      {
-        series ? (
-          <SeriesNav
-            series={series}
-            lang={lang}
-            current={{ kind: 'blog', id }}
-          />
-        ) : null
-      }
+      <SeriesNav entry={post} />
 
       <p class="mt-16 border-t border-border pt-8 text-sm">
         <a
