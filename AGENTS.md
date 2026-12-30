@@ -25,7 +25,7 @@ The code is the reference: copy what is next to your change. `pnpm check` and `p
 1. **Scenarios first.** Add the project to `tests/e2e/projects-showcase.spec.ts` and, with a case study, to `project-case-studies.spec.ts`. Done when they fail for the missing project.
 2. **Images.** 1600 px wide PNG files in `src/assets/projects/<project>/`.
 3. **Words.** The French entry in `src/i18n/languages/fr/projects.ts`, then the English one: `pnpm typecheck` lists what is missing.
-4. **Data.** The entry in `src/features/projects/service.ts`, in display order. The ids of its features and images are the keys of step 3.
+4. **Data.** The entry in `src/features/projects/data.ts`, in display order, under the key of step 3. Its images carry the keys of their texts: `pnpm typecheck` names the ones that do not match.
 5. **Check.** Done when `pnpm check`, `pnpm typecheck` and `pnpm test:e2e` pass.
 
 ## What the code does not say

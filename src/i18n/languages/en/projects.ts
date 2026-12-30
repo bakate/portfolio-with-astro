@@ -210,15 +210,6 @@ export const projectsContent = {
         description:
           'Data modeling using Clerk Organizations for consistent member access.',
       },
-      incidentReporting: {
-        title: 'Incident Logs',
-        description:
-          'Timestamped tracking with attachments for legal record-keeping.',
-      },
-      aiLegalAssistant: {
-        title: 'AI Assistant',
-        description: 'Document analysis and decision support interface.',
-      },
       invitationFlow: {
         title: 'Co-parent Invitation Flow',
         description:
@@ -239,7 +230,11 @@ export const projectsContent = {
         description:
           'Health, school, sizes, contacts, and documents accessible to authorized members.',
       },
-
+      incidentReporting: {
+        title: 'Incident Logs',
+        description:
+          'Timestamped tracking with attachments for legal record-keeping.',
+      },
       secureMessaging: {
         title: 'Secure Messaging',
         description:
@@ -250,6 +245,10 @@ export const projectsContent = {
         description:
           'Manage extended family and caregivers with adjustable access rights.',
       },
+      aiLegalAssistant: {
+        title: 'AI Assistant',
+        description: 'Document analysis and decision support interface.',
+      },
       dashboard: {
         title: 'Family Dashboard',
         description:
@@ -257,14 +256,6 @@ export const projectsContent = {
       },
     },
     galleryImages: {
-      parentUpLanding: {
-        alt: 'Parent Up landing page',
-        caption: 'Overview of the co-parenting platform',
-      },
-      parentUpLanding2: {
-        alt: 'Alternate landing preview',
-        caption: 'Secondary landing view',
-      },
       parentUpAuth: {
         alt: 'Parent Up authentication screen',
         caption: 'Family-scoped access control',
@@ -453,7 +444,6 @@ export const projectsContent = {
     categoryText: 'B2B platform',
     dateText: 'July 2026',
     imageAltText: 'b2b-order-platform preview',
-    galleryImages: {},
     keyFeatures: {
       isolatedDomain: {
         title: 'Isolated domain',
@@ -639,7 +629,32 @@ export const projectsContent = {
         description: 'Role management with order management.',
       },
     },
-    galleryImages: [],
+    galleryImages: {
+      afrikaZonHomePage: {
+        alt: 'AfrikaZon home page: the new collection and the first products',
+        caption: 'The home page, with the new collection',
+      },
+      afrikaZonSearch: {
+        alt: 'AfrikaZon search: filters by group, size, colour, category and price',
+        caption: 'Search, with its filters',
+      },
+      afrikaZonCart: {
+        alt: 'AfrikaZon cart, with the order summary',
+        caption: 'The cart, before payment',
+      },
+      afrikaZonFavorites: {
+        alt: 'AfrikaZon favourites, with an item to add to the cart',
+        caption: 'Favourites',
+      },
+      afrikaZonLogin: {
+        alt: 'AfrikaZon sign-in, by a link sent by email or with Google',
+        caption: 'Sign-in, without a password',
+      },
+      afrikaZonAdmin: {
+        alt: 'AfrikaZon administration: sales, revenue and catalogue management',
+        caption: "The shop's administration",
+      },
+    },
     challenges:
       'Integrating logistics for reliable international delivery was a major challenge.',
     learnings:
@@ -664,7 +679,6 @@ export const projectsContent = {
         description: 'Easy cart management and personalized recommendations.',
       },
     },
-    galleryImages: [],
     challenges: 'Optimizing display performance for a large product catalog.',
     learnings:
       'Caching and progressive loading techniques are crucial for e-commerce.',
@@ -689,7 +703,6 @@ export const projectsContent = {
           'Create and modify rich content without requiring technical skills.',
       },
     },
-    galleryImages: [],
     challenges:
       'Ensuring data security and preventing common CMS vulnerabilities.',
     learnings:
@@ -798,18 +811,7 @@ export const projectsContent = {
     categoryText: 'Critical Booking Platform',
     dateText: 'March 2026',
     imageAltText: 'Avionics Interface',
-    galleryImages: {},
     keyFeatures: {
-      effectResilience: {
-        title: 'Effect Resilience',
-        description:
-          'Declarative network failure management and type-level error encoding.',
-      },
-      nativeDi: {
-        title: 'Native DI',
-        description:
-          'Dependency injection handled by the Effect compiler without decorators.',
-      },
       monorepoArchitecture: {
         title: 'Monorepo & pnpm Catalogs',
         description:
@@ -820,11 +822,20 @@ export const projectsContent = {
         description:
           "React components are completely 'dumb', acting only as views. Complex reservation workflows and invariants are deterministically orchestrated by XState.",
       },
-
+      effectResilience: {
+        title: 'Effect Resilience',
+        description:
+          'Declarative network failure management and type-level error encoding.',
+      },
       propertyBasedTesting: {
         title: 'Property-Based Testing',
         description:
           'Validation of over 30 business properties via random fuzzing and payload shrinking (fast-check), ensuring survival across edge cases conventional unit tests would miss.',
+      },
+      nativeDi: {
+        title: 'Native DI',
+        description:
+          'Dependency injection handled by the Effect compiler without decorators.',
       },
       parseDontValidate: {
         title: "Parse, Don't Validate API",

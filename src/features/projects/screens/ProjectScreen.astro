@@ -94,12 +94,11 @@ const detail = t.projectDetailPage;
     }
 
     {
-      project.keyFeaturesTranslated &&
-      project.keyFeaturesTranslated.length > 0 ? (
+      project.keyFeatures.length > 0 ? (
         <section class="mb-12">
           <h2>{t.projectDetailPage?.keyFeaturesTitle ?? 'Key Features'}</h2>
           <div class="not-prose grid grid-cols-1 gap-4 sm:grid-cols-2 mt-6">
-            {project.keyFeaturesTranslated.map((feature) => (
+            {project.keyFeatures.map((feature) => (
               <div class="flex flex-col gap-2 rounded-xl bg-muted/40 p-5 border border-border/50 hover:bg-muted/60 transition-colors">
                 <div class="flex items-start gap-3">
                   <CheckCircle className="size-5 text-primary shrink-0 mt-0.5" />
@@ -172,13 +171,12 @@ const detail = t.projectDetailPage;
     {/* Gallery */}
 
     {
-      project.galleryImagesTranslated &&
-      project.galleryImagesTranslated.length > 0 ? (
+      project.galleryImages.length > 0 ? (
         <section id="gallery" class="mb-12">
           <h2>{detail.galleryTitle}</h2>
           <ProjectGallery
             client:visible
-            images={project.galleryImagesTranslated.map((image) => ({
+            images={project.galleryImages.map((image) => ({
               src: image.src.src,
               alt: image.alt,
               caption: image.caption,
