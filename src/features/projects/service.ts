@@ -17,7 +17,17 @@ const projectLinksSchema = z.object({
 const projects: Readonly<Record<ProjectId, ProjectData>> = projectsData;
 const projectIds = Object.keys(projectsData) as Array<ProjectId>;
 
-for (const id of projectIds) projectLinksSchema.parse(projects[id]);
+const addresses = new Set<string>();
+for (const id of projectIds) {
+  const { slug, ...links } = projects[id];
+  projectLinksSchema.parse(links);
+  if (addresses.has(slug)) {
+    throw new Error(
+      `Two projects share the address /projects/${slug}: only one would be shown. Give "${id}" another slug.`
+    );
+  }
+  addresses.add(slug);
+}
 
 function translateProject(
   id: ProjectId,

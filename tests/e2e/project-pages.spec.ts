@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import type { LanguageCode } from '@/i18n/ui';
+import { createSiteWithOtherContent } from './support/site-with-other-content';
 import { createSystemUnderTest } from './support/system-under-test';
 
 const languages = {
@@ -58,3 +59,13 @@ for (const language of Object.values(languages)) {
     await site.thenEachIsToldOnce(language.features);
   });
 }
+
+test('Given two projects with the same address, when the site is built, then the build is refused and names the address', async () => {
+  test.setTimeout(60_000);
+  const site = createSiteWithOtherContent();
+  await site.givenItsOnlyContentIs([]);
+  await site.givenProjectsShareAnAddress('atelio', 'samoura-store');
+  await site.whenItIsBuilt();
+  site.thenTheBuildIsRefusedNaming(['/projects/atelio']);
+  await site.remove();
+});

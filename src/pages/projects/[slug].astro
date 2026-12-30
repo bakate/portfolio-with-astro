@@ -1,39 +1,15 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import {
-  ProjectScreen,
-  getTranslatedProjects,
-  type TranslatedProject,
-} from '@/features/projects';
-import { ui, type LanguageCode, languageOfPage } from '@/i18n/ui';
+import { getTranslatedProjects, ProjectScreen } from '@/features/projects';
+import { defaultLanguage } from '@/i18n/ui';
 
-export async function getStaticPaths() {
-  const lang: LanguageCode = 'fr';
-  const paths = [];
-
-  const projects = getTranslatedProjects(lang);
-  for (const project of projects) {
-    paths.push({
-      params: { slug: project.slug },
-      props: { project },
-    });
-  }
-  return paths;
-}
-const lang = languageOfPage(Astro.currentLocale);
-const { project } = Astro.props as { project: TranslatedProject };
-
-const t = ui[lang];
-
-if (!project) {
-  const base = lang === 'fr' ? '' : `/${lang}`;
-  return Astro.redirect(`${base}/404`);
+export function getStaticPaths() {
+  return getTranslatedProjects(defaultLanguage).map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
 }
 
-const pageTitle = `${project.title} | ${t.site.title}`;
-const pageDescription = project.detailedDescription ?? project.description;
+const { project } = Astro.props;
 ---
 
-<BaseLayout pageTitle={pageTitle} pageDescription={pageDescription}>
-  <ProjectScreen project={project} t={t} lang={lang} />
-</BaseLayout>
+<ProjectScreen project={project} lang={defaultLanguage} />

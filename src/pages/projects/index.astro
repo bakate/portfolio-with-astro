@@ -1,22 +1,8 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getProjectsShowcase, ProjectsScreen } from '@/features/projects';
-import { ui, languageOfPage } from '@/i18n/ui';
+import { ProjectsScreen } from '@/features/projects';
+import { languageOfPage } from '@/i18n/ui';
 
 const lang = languageOfPage(Astro.currentLocale);
-
-const t = ui[lang];
-const { highlighted, archives } = getProjectsShowcase(lang);
 ---
 
-<BaseLayout
-  pageTitle={t.projectsPage.metaTitle}
-  pageDescription={t.projectsPage.metaDescription}
->
-  <ProjectsScreen
-    highlighted={highlighted}
-    archives={archives}
-    t={t}
-    lang={lang}
-  />
-</BaseLayout>
+<ProjectsScreen lang={lang} />
