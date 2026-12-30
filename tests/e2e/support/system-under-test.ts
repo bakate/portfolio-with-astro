@@ -584,6 +584,21 @@ export function createSystemUnderTest({ page, request }: Fixtures) {
       for (const text of texts) await expect(main).toContainText(text);
     },
 
+    async thenEachIsToldOnce(names: ReadonlyArray<string>) {
+      const main = page.locator('main');
+      for (const name of names) {
+        await expect(main.getByText(name, { exact: true })).toHaveCount(1);
+      }
+    },
+
+    async thenGalleryDescribes(screenshots: ReadonlyArray<string>) {
+      const images = page.locator('#gallery').locator('img');
+      await expect(images).toHaveCount(screenshots.length);
+      for (const [index, description] of screenshots.entries()) {
+        await expect(images.nth(index)).toHaveAccessibleName(description);
+      }
+    },
+
     async thenPageNeverMentions(texts: ReadonlyArray<string>) {
       const main = page.locator('main');
       await expect(main).toBeVisible();

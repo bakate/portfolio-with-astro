@@ -253,14 +253,6 @@ export const projectsContent = {
       },
     },
     galleryImages: {
-      parentUpLanding: {
-        alt: "Page d'accueil de Parent Up",
-        caption: 'Présentation de la plateforme de coparentalité',
-      },
-      parentUpLanding2: {
-        alt: "Deuxième aperçu de la page d'accueil",
-        caption: 'Vue alternative du landing',
-      },
       parentUpAuth: {
         alt: "Écran d'authentification Parent Up",
         caption: "Connexion et gestion de l'accès par famille",
@@ -448,7 +440,6 @@ export const projectsContent = {
     categoryText: 'Plateforme B2B',
     dateText: 'Juillet 2026',
     imageAltText: 'Aperçu de b2b-order-platform',
-    galleryImages: {},
     keyFeatures: {
       isolatedDomain: {
         title: 'Domaine isolé',
@@ -638,7 +629,7 @@ export const projectsContent = {
       },
       customerSupport: {
         title: 'Support Client',
-        description: 'Support client with order management.',
+        description: 'Support client lié aux commandes.',
       },
       roleManagement: {
         title: 'Gestion des Rôles',
@@ -646,7 +637,32 @@ export const projectsContent = {
           'Gestion des rôles (admin, client) avec des fonctionnalités de suivi.',
       },
     },
-    galleryImages: [],
+    galleryImages: {
+      afrikaZonHomePage: {
+        alt: "Page d'accueil d'AfrikaZon : la nouvelle collection et les premiers produits",
+        caption: "La page d'accueil, avec la nouvelle collection",
+      },
+      afrikaZonSearch: {
+        alt: "Recherche d'AfrikaZon : filtres par groupe, taille, couleur, catégorie et prix",
+        caption: 'La recherche, avec ses filtres',
+      },
+      afrikaZonCart: {
+        alt: "Panier d'AfrikaZon, avec le récapitulatif de la commande",
+        caption: 'Le panier, avant le paiement',
+      },
+      afrikaZonFavorites: {
+        alt: "Favoris d'AfrikaZon, avec un article à ajouter au panier",
+        caption: 'Les favoris',
+      },
+      afrikaZonLogin: {
+        alt: 'Connexion à AfrikaZon, par lien envoyé par e-mail ou avec Google',
+        caption: 'La connexion, sans mot de passe',
+      },
+      afrikaZonAdmin: {
+        alt: "Administration d'AfrikaZon : ventes, revenus et gestion du catalogue",
+        caption: "L'administration de la boutique",
+      },
+    },
     challenges:
       "L'intégration logistique pour une livraison internationale fiable a été un défi majeur.",
     learnings:
@@ -673,7 +689,6 @@ export const projectsContent = {
           'Gestion facile du panier et recommandations personnalisées.',
       },
     },
-    galleryImages: [],
     challenges:
       "Optimiser les performances d'affichage pour un grand catalogue de produits.",
     learnings:
@@ -700,7 +715,6 @@ export const projectsContent = {
           'Création et modification de contenu riche sans nécessiter de compétences techniques.',
       },
     },
-    galleryImages: [],
     challenges:
       'Assurer la sécurité des données et prévenir les vulnérabilités courantes des CMS.',
     learnings:
@@ -807,12 +821,16 @@ export const projectsContent = {
     categoryText: 'Système Distribué',
     dateText: 'Mars 2026',
     imageAltText: "Interface d'Avionics",
-    galleryImages: {},
     keyFeatures: {
       monorepoArchitecture: {
         title: 'Monorepo Turborepo',
         description:
           'Partage de types et de logique métier entre services via catalogs pnpm.',
+      },
+      frameworkAgnosticUi: {
+        title: 'UI "Dumb" & XState',
+        description:
+          "Les composants React se limitent à l'affichage aveugle. Toute la logique, et le workflows de réservation complexes, sont orchestrés par des machines d'états déterministes (XState).",
       },
       effectResilience: {
         title: 'Résilience via Effect',
@@ -828,11 +846,6 @@ export const projectsContent = {
         title: 'Injection de Dépendances',
         description:
           'Utilisation du compilateur Effect pour injecter les services sans decorators.',
-      },
-      frameworkAgnosticUi: {
-        title: 'UI "Dumb" & XState',
-        description:
-          "Les composants React se limitent à l'affichage aveugle. Toute la logique, et le workflows de réservation complexes, sont orchestrés par des machines d'états déterministes (XState).",
       },
       parseDontValidate: {
         title: 'API Incassable & OpenAPI',

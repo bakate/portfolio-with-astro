@@ -1,20 +1,4 @@
-export type KeyFeature = {
-  id: string; // for i18n key
-  // icon?: string; // Optional: if you want to associate an icon from lucide-react or similar
-};
-
-export type TechnologyDetail = {
-  id: string; // e.g., 'react', 'typescript'
-  name: string; // e.g., 'React', 'TypeScript'
-  // category?: 'frontend' | 'backend' | 'database' | 'devops' | 'other'; // Optional: for grouping
-};
-
-export type GalleryImage = {
-  id: string;
-  src: ImageMetadata; // Source of the gallery image, now strictly ImageMetadata
-  alt: string; // Will be translated
-  caption?: string; // Optional, will be translated
-};
+import type { projectsContent } from '@/i18n/languages/fr/projects';
 
 /**
  * How prominently a project is shown: a large or compact card among the
@@ -28,7 +12,7 @@ export type ProjectVideo = {
   type: 'video/mp4' | 'video/webm';
 };
 
-/** Translated case study: how the project was reasoned about, end to end. */
+/** How the project was reasoned about, end to end. */
 export type CaseStudy = {
   context: string;
   problem: string;
@@ -39,64 +23,64 @@ export type CaseStudy = {
   diagram?: string;
 };
 
+/** The words of a project in one language. */
+export type ProjectText = {
+  title: string;
+  /** Short, for the cards. */
+  description: string;
+  detailedDescription: string;
+  imageAltText: string;
+  categoryText: string;
+  dateText: string;
+  keyFeatures: Readonly<Record<string, { title: string; description: string }>>;
+  galleryImages?: Readonly<Record<string, { alt: string; caption: string }>>;
+  caseStudy?: CaseStudy;
+  challenges: string;
+  learnings: string;
+};
+
+/** What a project holds that needs no translation. */
 export type ProjectData = {
-  id: string; // Keep as is, used for main i18n key and internal reference
-  slug: string; // New: for URL generation, e.g., 'my-awesome-project'
+  /** Its address, under `/projects/`. */
+  slug: string;
   showcase: ShowcaseLevel;
   /** Shown among the home page's featured projects. */
   onHomePage?: true;
-  imageUrl?: ImageMetadata; // Main project image, keep as is
+  imageUrl?: ImageMetadata;
   /** Public demo. Absent when there is none: no demo button is shown. */
   projectUrl?: string;
   /** Public repository. Absent when private: no code button is shown. */
   codeUrl?: string;
   video?: ProjectVideo;
-  tags: Array<string>; // Existing tags, can be used for quick filtering or display
-
-  // New fields for detailed project page
-  category?: string; // New: e.g., 'Web Application', 'Mobile App', 'Data Science'. Will be translated.
-  date: string; // New: e.g., '2023-06-15', 'Jan 2023 - Mar 2024'. Will be translated.
-
-  // galleryImages will have their alt/captions translated, so the structure itself is here
-  galleryImages?: Array<{ id: string; src: ImageMetadata }>; // Store raw image data, alt/captions come from i18n
-
-  // keyFeatures will have their title/description translated
-  keyFeatures?: Array<KeyFeature>; // Array of feature IDs, details from i18n
-
-  // technologiesUsed can be more detailed than simple tags
-  technologiesUsed?: Array<TechnologyDetail>; // More structured than tags
+  tags: ReadonlyArray<string>;
+  /** In display order. */
+  galleryImages?: Readonly<Record<string, ImageMetadata>>;
 };
 
-// Define the type for a project once its content is translated
-export type TranslatedKeyFeature = KeyFeature & {
-  title: string;
-  description: string;
-};
+type FrenchTexts = typeof projectsContent;
 
-export type TranslatedGalleryImage = GalleryImage & {
-  // alt and caption are already strings and will be provided by the translation file
-  // src is already ImageMetadata
-};
+export type ProjectId = keyof FrenchTexts;
 
-export type TranslatedProject = ProjectData & {
-  // Existing translated fields
-  title: string; // Main title of the project
-  description: string; // Short description for cards/previews
-  imageAltText: string; // Alt text for the main project image
+/**
+ * The data of one project, checked against its French texts: an image without
+ * a text, or a text without an image, does not compile.
+ */
+export type ProjectOf<Id extends ProjectId> = Omit<
+  ProjectData,
+  'galleryImages'
+> &
+  (FrenchTexts[Id] extends { galleryImages: infer Texts }
+    ? { galleryImages: { readonly [Image in keyof Texts]: ImageMetadata } }
+    : { galleryImages?: never });
 
-  // New translated fields for the detailed page
-  categoryText?: string; // Translated category
-  dateText?: string; // Translated date display string
-  detailedDescription?: string; // Longer description for the project detail page
-  galleryImagesTranslated?: Array<{
-    id: string;
-    src: ImageMetadata; // Source of the gallery image, now strictly ImageMetadata
-    alt: string; // Translated alt text
-    caption: string; // Translated caption
-  }>;
-  keyFeaturesTranslated?: Array<TranslatedKeyFeature>; // Key features with translated titles/descriptions
-  caseStudy?: CaseStudy;
-  challenges?: string; // Description of challenges faced (translated)
-  learnings?: string; // Key learnings from the project (translated)
-  // technologiesUsed.name will be translated if needed, or could be kept as is if they are proper names
-};
+/** A project in the visitor's language. */
+export type TranslatedProject = Omit<ProjectData, 'galleryImages'> &
+  Omit<ProjectText, 'keyFeatures' | 'galleryImages'> & {
+    keyFeatures: ReadonlyArray<{ title: string; description: string }>;
+    galleryImages: ReadonlyArray<{
+      id: string;
+      src: ImageMetadata;
+      alt: string;
+      caption: string;
+    }>;
+  };
