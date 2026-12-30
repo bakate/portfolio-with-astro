@@ -1,22 +1,32 @@
 # Coding standards
 
-Rules for writing code in this repository, for humans and agents alike. `AGENTS.md` covers the stack, commands and layout; this file covers how to write.
+These rules apply to every contribution, human or agent, and need judgement: what a tool can check is in `pnpm check` and `pnpm typecheck` instead (ADR 0001).
 
-## Tests are behaviour scenarios
+## Language
 
-Every test is a scenario a Product Manager could read to confirm a behaviour, so that code can change entirely while its tests stay.
+- Code, comments, docs, commits and pull requests are in English, even when the issue or the conversation is in French.
+- The site speaks French and English, and every visible change lands in both. A route exists twice, `src/pages/<route>` and `src/pages/en/<route>`, as thin files over the same feature screen; articles are MDX under `src/features/{blog,tips}/content/{fr,en}/`.
+- Names use the terms of `GLOSSARY.md`, with no synonyms.
 
-The only test level is Playwright end-to-end, in `tests/e2e/`, run against the built site (`pnpm test:e2e`).
+## Code
 
-A repository script (such as `scripts/check-external-links.mjs`) is tested the same way, as a black box: its scenarios hand it a built site and read back what its user sees (its report and exit code), through its own `create<Script>UnderTest` helper in `tests/e2e/support/`. Third-party sites are played by local stand-in servers, so the PR suite never depends on the internet.
+- What needs no interaction stays a static `.astro` file; an interactive part is a React island.
+- Validate untrusted input once, at the boundary, with Zod, and trust the type inside.
+- A list with search and pickers is a `FilterableList`.
+- In `.astro` markup, render a conditional element with a ternary that ends in `null`, never with `&&`. The linter checks it in `.tsx` only.
+- No comment by default. One stays for a why the code cannot show: a security or privacy reason, a workaround, an external constraint.
 
-- **What it observes.** A test goes through the built site and reads what a visitor or a crawler sees: the pages, their visible text, links and metadata, the HTTP responses, the files served. It imports no component, calls no function from `src/`, and reads no CSS class. It finds elements by role, accessible name or visible text; a section is reached through its stable anchor (`#hero`), which is part of the page's public surface.
-- **Its name.** A `Given …, when …, then …` sentence in the words of `GLOSSARY.md` (once it exists) and of the site itself (visitor, page, hero, project, CV, booking page), legible in the runner's output.
-- **Its body.** Given builders, one action, then checks, all helpers of `createSystemUnderTest` in `tests/e2e/support/system-under-test.ts`. Selectors, requests, crawling, parsing and assertions stay in those helpers; the body reads as the scenario.
-- **Its value.** It goes red when the behaviour it names breaks. Expected values are written out (texts, URLs, file names), not worked out as the code does: a test does not import strings or constants from `src/`. Importing a type is fine, for example `satisfies Record<LanguageCode, …>`, which makes the compiler demand a scenario for every locale. A scenario on a file the site serves (a CV, the share image) requests the real file.
+## Tests
 
-This rule overrides any general guideline to share constants between production code and tests.
+A test is a scenario a Product Manager could read to confirm a behaviour, so that the code can change entirely while its tests stay. The linter checks its `Given …, when …, then …` name and that selectors, requests and assertions stay out of its body, not what it observes.
 
-## Conditional rendering
+- The only level is Playwright, in `tests/e2e/`, on the built site. A test reads what a visitor or a crawler sees, never a CSS class, and finds elements by role, accessible name, visible text or a section's anchor (`#hero`).
+- The body is Given builders, one action, then checks, all helpers of `tests/e2e/support/`.
+- Expected values are written out, not worked out as the code does. This overrides any general guideline to share constants with production code.
+- A repository script or rule is tested as a black box: its scenarios hand it files and read its report. Local servers stand in for third-party sites.
+- Each scenario goes red when the behaviour it names breaks. Check it once by breaking the code.
 
-In `.astro` and `.tsx` markup, render a conditional element with a ternary that ends in `null`: `{tags.length > 0 ? <Tags … /> : null}`, never `{tags.length > 0 && <Tags … />}`. A conditional prop takes `undefined` the same way. `&&` stays for boolean logic.
+## Commits and pull requests
+
+- Conventional commits, with an optional scope from `commitlint.config.js`. The pull request title becomes the commit on `main`.
+- The description is short: what changes and why, and its issue (`Closes #2`).

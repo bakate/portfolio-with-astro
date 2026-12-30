@@ -1,0 +1,9 @@
+language js
+
+or {
+  `test($title, $body)`,
+  `test($title, $options, $body)`
+} where {
+  $title <: not r"[\"'`]Given [\s\S]+, when [\s\S]+, then [\s\S]+",
+  register_diagnostic(span=$title, message="Name the scenario `Given ..., when ..., then ...`, in the terms of GLOSSARY.md (CODING_STANDARDS.md, Tests).")
+}

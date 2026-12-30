@@ -6,7 +6,10 @@ import { cn } from '@/lib/utils';
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Code, ExternalLink } from 'lucide-react';
-import type { ShowcaseLevel, TranslatedProject } from '../type';
+import type {
+  ShowcaseLevel,
+  TranslatedProject,
+} from '@/features/projects/type';
 
 export type Props = {
   project: TranslatedProject;

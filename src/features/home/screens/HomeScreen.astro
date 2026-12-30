@@ -13,11 +13,11 @@ import heroImage from '@/assets/bakate-portrait.png';
 import { Image } from 'astro:assets';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { Calendar, FileDown } from 'lucide-react';
-import HowIWork from '../components/HowIWork.astro';
-import LatestContent from '../components/LatestContent.astro';
-import ProofSection from '../components/ProofSection.astro';
-import { getLatestContent } from '../latest-content';
-import { getTranslatedProofs } from '../proofs';
+import HowIWork from '@/features/home/components/HowIWork.astro';
+import LatestContent from '@/features/home/components/LatestContent.astro';
+import ProofSection from '@/features/home/components/ProofSection.astro';
+import { getLatestContent } from '@/features/home/latest-content';
+import { getTranslatedProofs } from '@/features/home/proofs';
 
 export type Props = {
   lang: LanguageCode;

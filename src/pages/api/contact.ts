@@ -2,12 +2,14 @@ import type { APIRoute } from 'astro';
 
 export const prerender = false;
 
-import { contactFormSchema as ContactFormSchema } from '@/features/contact/type'; // Using alias for clarity if needed, or direct import
+// biome-ignore lint/plugin: the feature's index loads the page and its React form, which the API route must not.
+import { contactFormSchema as ContactFormSchema } from '@/features/contact/type';
 import { sendEmail } from '@/lib/email';
 import { ui, type LanguageCode } from '@/i18n/ui';
 import type {
   ContactFormApiResponse,
   ContactPageCopy,
+  // biome-ignore lint/plugin: same reason as above.
 } from '@/features/contact/type';
 
 // Initialize Resend with the API key from environment variables
@@ -39,7 +41,7 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  let formDataForValidation;
+  let formDataForValidation: unknown;
   try {
     const requestBody = await request.json();
     const requestLang = requestBody.lang as LanguageCode | undefined;
@@ -50,7 +52,7 @@ export const POST: APIRoute = async ({ request }) => {
     // Separate formData for Zod validation (without lang property)
     const { lang: _lang, ...restOfBody } = requestBody;
     formDataForValidation = restOfBody;
-  } catch (error) {
+  } catch {
     // Use default (English) translations if JSON parsing fails or lang is not available
     const errorResponse: ContactFormApiResponse = {
       status: 'error',

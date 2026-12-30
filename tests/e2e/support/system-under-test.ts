@@ -84,8 +84,8 @@ export function createSystemUnderTest({ page, request }: Fixtures) {
 
   async function boxOf(locator: Locator) {
     const box = await locator.boundingBox();
-    expect(box, 'element is laid out').not.toBeNull();
-    return box!;
+    if (!box) throw new Error('The element is not laid out');
+    return box;
   }
 
   type Box = Awaited<ReturnType<typeof boxOf>>;
@@ -700,7 +700,8 @@ export function createSystemUnderTest({ page, request }: Fixtures) {
               const toRgb = (color: string) => {
                 const canvas = document.createElement('canvas');
                 canvas.width = canvas.height = 1;
-                const context = canvas.getContext('2d')!;
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('No 2D canvas');
                 context.fillStyle = color;
                 context.fillRect(0, 0, 1, 1);
                 const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
@@ -835,13 +836,14 @@ export function createSystemUnderTest({ page, request }: Fixtures) {
           const context = new OffscreenCanvas(
             image.width,
             image.height
-          ).getContext('2d')!;
+          ).getContext('2d');
+          if (!context) throw new Error('No 2D canvas');
           context.drawImage(image, 0, 0);
 
           const pixelsOf = (anchor: string) => {
-            const box = document
-              .getElementById(anchor)!
-              .getBoundingClientRect();
+            const section = document.getElementById(anchor);
+            if (!section) throw new Error(`No section #${anchor}`);
+            const box = section.getBoundingClientRect();
             return context.getImageData(
               Math.floor((box.left + window.scrollX) * scale),
               Math.floor((box.top + window.scrollY) * scale),

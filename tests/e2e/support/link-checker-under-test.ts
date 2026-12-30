@@ -119,7 +119,7 @@ type LinkCheckerUnderTest = ReturnType<typeof createLinkCheckerUnderTest>;
 
 /** Gives each scenario its own built site and stand-in server, removed afterwards. */
 export const test = base.extend<{ linkChecker: LinkCheckerUnderTest }>({
-  // eslint-disable-next-line no-empty-pattern
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright reads a fixture's dependencies from this pattern, and this one has none.
   linkChecker: async ({}, use) => {
     const siteDir = await mkdtemp(path.join(tmpdir(), 'built-site-'));
     let port = 0;

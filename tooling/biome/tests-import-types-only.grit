@@ -1,0 +1,7 @@
+language js
+
+JsImport() as $import where {
+  $import <: r"[\s\S]*from\s+[\"']@/[\s\S]*",
+  $import <: not r"import\s+type\s[\s\S]*",
+  register_diagnostic(span=$import, message="A test reads the built site, never `src/`: write the expected value out. Only `import type` is allowed (CODING_STANDARDS.md, Tests).")
+}

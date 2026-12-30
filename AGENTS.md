@@ -1,51 +1,36 @@
-# Portfolio (Astro)
+# AGENTS.md
 
-Bilingual (FR/EN) portfolio and technical blog of Bakate Idrissa Ba, _Software Engineer Full-Stack TypeScript_. Its job is to convince recruiters (a permanent position comes first) and, second, freelance clients. Content quality matters as much as code.
+Bilingual (FR/EN) portfolio and blog of Bakate Idrissa Ba. Its job is to convince recruiters (a permanent position comes first), then freelance clients, so the content matters as much as the code.
 
-- **Positioning**: the method (isolated, tested business domain: DDD, hexagonal architecture, TDD), not a framework. Angular is one skill among others, never the title. Name in the interface: "Bakate Idrissa"; full name "Bakate Idrissa Ba" for SEO, sharing and structured data. Identity and links live in `src/lib/profile.ts`.
-- **Visual direction**: restraint. Generous whitespace, one accent colour, a strong heading font; no radial gradients, blurred blobs, over-rounded cards or tilt-on-hover effects. Content stays visible without JavaScript and honours `prefers-reduced-motion`.
-- The full redesign spec is GitHub issue #1.
+The code is the reference: copy what is next to your change. `pnpm check` and `pnpm typecheck` enforce the rules a tool can check, and each error says what to do instead. Fix the code rather than the rule. A `biome-ignore` needs a reason a reviewer would accept.
 
-Stack: Astro 7 with React 19 islands, Tailwind 4, shadcn/ui (Radix), MDX, deployed on Vercel. Versions and scripts live in `package.json`.
+## Where to look
 
-## Commands
+- `src/features/projects`: the reference feature. Copy its structure for a new one.
+- `CODING_STANDARDS.md`: the rules that need judgement. Read it before writing code, a test or a commit.
+- `GLOSSARY.md`: the site's terms. Read it before naming anything.
+- `docs/adr/README.md`: the decisions. Read the ADR an error names, and record a new one when you make a decision a newcomer would ask about.
+- `tooling/biome`: the repository's own rules, with refused and accepted code in `tests/e2e/static-checks.spec.ts`.
+- `src/lib/profile.ts`: identity, links, booking page and CV paths.
+- `docs/agents/issue-tracker.md`: read it before creating or updating an issue.
+- `gh issue view 1`: the spec of the redesign. Decide from it when an issue is ambiguous.
 
-pnpm is the only package manager (version pinned by `packageManager`; run `corepack enable`). One-off tools go through `pnpm dlx`.
+## Direction
 
-- `pnpm build` is the check that a change works; `pnpm astro check` typechecks.
-- `pnpm preview` does not work: the Vercel adapter refuses it. Use `vercel dev` to test the contact form (`/api/contact`); serving `.vercel/output/static` only shows the prerendered pages.
-- `pnpm test:e2e` builds, then runs the Playwright suite (`tests/e2e/`) against the build served by `scripts/serve-static.mjs`. `pnpm exec playwright test <file>` re-runs on the last build. It is the only test level, and every test is a `Given …, when …, then …` behaviour scenario: read `CODING_STANDARDS.md` before writing one. CI runs it on every PR.
-- `pnpm check:links` builds, then checks every external link of the site (DNS, timeouts, 4xx/5xx, redirects to a login page or another domain) and prints a Markdown report. It hits third-party sites, so it is not part of the PR suite: `.github/workflows/external-links.yml` runs it weekly and keeps a single `broken-links` issue open while something is broken, updating it (and notifying) only when the report changes. Expected cross-domain redirects and sign-in-by-design links are listed at the top of `scripts/check-external-links.mjs`.
+- **Positioning**: the method (isolated, tested business domain: DDD, hexagonal architecture, TDD), never a framework. Angular is one skill among others. The interface says "Bakate Idrissa"; SEO, sharing and structured data say "Bakate Idrissa Ba".
+- **Visual**: restraint. Generous whitespace, one accent colour, a strong heading font; no radial gradients, blurred blobs, over-rounded cards or tilt on hover. Content stays visible without JavaScript and honours `prefers-reduced-motion`.
 
-## Bilingual by construction
+## Recipe: add a project
 
-French is the default locale, served without prefix; English lives under `/en`. Every user-facing change lands in both languages:
+1. **Scenarios first.** Add the project to `tests/e2e/projects-showcase.spec.ts` and, with a case study, to `project-case-studies.spec.ts`. Done when they fail for the missing project.
+2. **Images.** 1600 px wide PNG files in `src/assets/projects/<project>/`.
+3. **Words.** The French entry in `src/i18n/languages/fr/projects.ts`, then the English one: `pnpm typecheck` lists what is missing.
+4. **Data.** The entry in `src/features/projects/service.ts`, in display order. The ids of its features and images are the keys of step 3.
+5. **Check.** Done when `pnpm check`, `pnpm typecheck` and `pnpm test:e2e` pass.
 
-- **Pages**: each route exists twice, `src/pages/<route>` and `src/pages/en/<route>`, as thin files that read `Astro.currentLocale` and pass translated strings to a feature screen. Edit both.
-- **UI strings**: `src/i18n/languages/{fr,en}/`, read through `useTranslations(lang, feature)` from `@/i18n/ui`. Keys are typed against French only, and a key missing in English silently falls back to French, so the compiler will not catch a forgotten translation.
-- **Content**: blog and tips articles are MDX under `src/features/{blog,tips}/content/{fr,en}/`, schemas in `src/content.config.ts`.
+## What the code does not say
 
-## Code layout
-
-- Feature modules in `src/features/<feature>/` (`screens/`, `components/`, `service.ts`, `index.ts` as public API). Pages import from the feature's `index.ts`.
-- Shared UI in `src/components/` (shadcn primitives in `src/components/ui/`), helpers in `src/lib/`. A list with search and pickers is a `FilterableList` (`src/components/filterable-list/`).
-- Import via the `@/` alias for `src/`.
-- Interactive parts are React islands; everything else stays static `.astro`.
-
-## Conventions and gotchas
-
-- Formatting is Prettier (`pnpm format`).
-- Commit messages, PR titles and PR descriptions are written in English, even when the issue or the conversation is in French.
-- Validate input with Zod at the boundary; user feedback goes through Sonner toasts.
-- Brand/social icons come from `react-icons` (lucide 1.x dropped brand icons); lucide stays for generic icons.
-- The contact form posts to `src/pages/api/contact.ts` (the only server route) and sends mail via Resend. It needs `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `CONTACT_FORM_TO_EMAIL`. The booking link and CV paths are constants in `src/lib/profile.ts`; the CV PDFs live in `public/cv/` under stable names.
-
-## Agent skills
-
-### Issue tracker
-
-Issues and specs live in GitHub Issues (`bakate/portfolio-with-astro`), managed through the `gh` CLI. See `docs/agents/issue-tracker.md`.
-
-### Domain docs
-
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
+- `pnpm preview` does not work: the Vercel adapter refuses it. `vercel dev` serves the contact form's API route, which the test suite does not cover.
+- `pnpm exec playwright test <file>` runs on the last build; `pnpm test:e2e` builds first.
+- `pnpm check:links` calls third-party sites, so it runs weekly in CI, not on pull requests.
+- Brand icons come from `react-icons`: lucide 1.x dropped them.

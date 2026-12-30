@@ -1,3 +1,6 @@
+import type { TranslationOf } from '@/i18n/translation';
+import type { uiLabels as french } from '@/i18n/languages/fr/ui';
+
 export const uiLabels = {
   site: {
     title: 'Bakate Idrissa Ba | Software Engineer Full-Stack TypeScript',
@@ -226,6 +229,9 @@ export const uiLabels = {
     editOnGithub: 'Edit on GitHub',
     tableOfContents: 'Table of contents',
   },
+  toc: {
+    title: 'Table of contents',
+  },
   contactPage: {
     pageTitle: 'Contact | Bakate Idrissa',
     pageDescription:
@@ -345,4 +351,4 @@ export const uiLabels = {
     invalid_string_uuid: 'Invalid UUID.',
     // You can add more specific messages as needed
   },
-} as const;
+} as const satisfies TranslationOf<typeof french>;

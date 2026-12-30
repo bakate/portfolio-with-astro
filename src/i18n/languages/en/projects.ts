@@ -1,3 +1,6 @@
+import type { TranslationOf } from '@/i18n/translation';
+import type { projectsContent as french } from '@/i18n/languages/fr/projects';
+
 export const projectsContent = {
   parentUp: {
     title: 'Parent Up',
@@ -645,4 +648,4 @@ export const projectsContent = {
     learnings:
       'The engineering ROI of this strictness is immense. Treating failures as a formal mathematical contract rather than an implementation detail results in a bulletproof, decoupled system.',
   },
-} as const;
+} as const satisfies TranslationOf<typeof french>;
